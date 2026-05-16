@@ -1,0 +1,74 @@
+{% extends 'base.html.twig' %}
+{% block title %}Annonces{% endblock %}
+
+{% block body %}
+<style>
+.ads-page-hero {
+    padding: 5rem 0 3rem; position: relative; overflow: hidden;
+    background: linear-gradient(180deg, var(--deep) 0%, var(--void) 100%);
+    border-bottom: 1px solid var(--border);
+}
+.ads-page-hero::before {
+    content: ''; position: absolute; top: -30%; right: -10%;
+    width: 500px; height: 500px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,146,58,.08) 0%, transparent 60%);
+    pointer-events: none;
+}
+.ads-page-hero h1 { margin-bottom: .75rem; }
+.ads-page-hero p { color: var(--text-m); max-width: 500px; font-size: 1rem; }
+
+.ads-count {
+    font-size: .82rem; color: var(--text-m); margin-top: .5rem;
+    display: flex; align-items: center; gap: .5rem;
+}
+.ads-count span { color: var(--gold-l); font-size: 1.2rem; font-family: 'Cormorant Garamond', serif; }
+
+.ads-layout { padding: 4rem 0 6rem; }
+.ads-grid-main {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.75rem;
+}
+.empty-state {
+    text-align: center; padding: 6rem 2rem;
+    color: var(--text-m);
+}
+.empty-state i { font-size: 3rem; color: var(--text-s); margin-bottom: 1.5rem; display: block; }
+.empty-state h3 { font-family: 'Cormorant Garamond', serif; font-size: 2rem; margin-bottom: .75rem; color: var(--text); }
+@media(max-width:600px){ .ads-grid-main { grid-template-columns: 1fr; } }
+</style>
+
+<div class="ads-page-hero">
+    <div class="container">
+        <div class="section-label">Explorer</div>
+        <h1>Toutes nos <em class="gold">annonces</em></h1>
+        <p>Des propriétés d'exception sélectionnées pour vous offrir une expérience unique.</p>
+        <div class="ads-count">
+            <span>{{ ads|length }}</span> propriétés disponibles
+        </div>
+    </div>
+</div>
+
+<div class="ads-layout">
+    <div class="container">
+        {% if ads|length > 0 %}
+            <div class="ads-grid-main">
+                {% for ad in ads %}
+                    {% include "ad/_ad.html.twig" %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="fa fa-building"></i>
+                <h3>Aucune annonce pour le moment</h3>
+                <p>Soyez le premier à publier une propriété exceptionnelle.</p>
+                {% if app.user %}
+                    <a href="{{ path('ads_create') }}" class="btn btn-gold" style="margin-top:1.5rem">
+                        <i class="fa fa-plus"></i> Publier une annonce
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

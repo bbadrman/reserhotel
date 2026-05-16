@@ -1,0 +1,78 @@
+{% set url = path('ads_show', {'slug': ad.slug}) %}
+<style>
+.ad-card { cursor: pointer; }
+.ad-card-img { position:relative; overflow:hidden; height:220px; }
+.ad-card-img img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .6s cubic-bezier(.25,.8,.25,1); }
+.card-3d:hover .ad-card-img img { transform:scale(1.07); }
+.ad-card-img-overlay {
+    position:absolute; inset:0;
+    background:linear-gradient(180deg,transparent 40%,rgba(6,6,12,.8));
+}
+.ad-card-top-badge {
+    position:absolute; top:.9rem; left:.9rem;
+    display:flex; gap:.4rem; flex-wrap:wrap;
+}
+.ad-card-rating { position:absolute; top:.9rem; right:.9rem; }
+.ad-card-body { padding:1.5rem; }
+.ad-card-title { font-family:'Cormorant Garamond',serif; font-size:1.35rem; font-weight:400; margin-bottom:.5rem; line-height:1.3; }
+.ad-card-title a { transition:color .25s; }
+.ad-card-title a:hover { color:var(--gold-l); }
+.ad-card-intro { font-size:.86rem; color:var(--text-m); line-height:1.6; margin-bottom:1.2rem;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.ad-card-footer {
+    display:flex; align-items:center; justify-content:space-between;
+    padding-top:1rem; border-top:1px solid var(--border);
+}
+.ad-card-price .amount { font-family:'Cormorant Garamond',serif; font-size:1.5rem; color:var(--gold-l); }
+.ad-card-price .unit { font-size:.78rem; color:var(--text-m); }
+.ad-card-rooms { font-size:.78rem; color:var(--text-m); display:flex; align-items:center; gap:.3rem; }
+.ad-card-rooms i { color:var(--gold); }
+.ad-card-actions { display:flex; gap:.5rem; padding:0 1.5rem 1.5rem; }
+</style>
+
+<div class="card-3d ad-card">
+    <div class="ad-card-img">
+        <a href="{{ url }}">
+            <img src="{{ ad.coverImage }}" alt="{{ ad.title }}">
+        </a>
+        <div class="ad-card-img-overlay"></div>
+        <div class="ad-card-top-badge">
+            <span class="badge-gold"><i class="fa fa-bed"></i> {{ ad.rooms }} ch.</span>
+        </div>
+        <div class="ad-card-rating">
+            {% if ad.comments|length > 0 %}
+                <span class="badge-gold"><i class="fa fa-star"></i> {{ ad.avgRatings|number_format(1) }}</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="ad-card-body">
+        <div class="ad-card-title">
+            <a href="{{ url }}">{{ ad.title }}</a>
+        </div>
+        <p class="ad-card-intro">{{ ad.introduction }}</p>
+        <div class="ad-card-footer">
+            <div class="ad-card-price">
+                <span class="amount">{{ ad.price|number_format(0, ',', ' ') }}</span>
+                <span class="unit"> Dhs / nuit</span>
+            </div>
+            <div class="ad-card-rooms">
+                <i class="fa fa-door-open"></i> {{ ad.rooms }} chambres
+            </div>
+        </div>
+    </div>
+
+    {% if app.user and app.user == ad.author %}
+        <div class="ad-card-actions">
+            <a href="{{ path('ads_edit', {'slug': ad.slug}) }}" class="btn btn-secondary btn-sm" style="flex:1;justify-content:center">
+                <i class="fa fa-pen"></i> Modifier
+            </a>
+        </div>
+    {% else %}
+        <div style="padding:0 1.5rem 1.5rem">
+            <a href="{{ url }}" class="btn btn-gold btn-sm" style="width:100%;justify-content:center">
+                Voir la propriété <i class="fa fa-arrow-right"></i>
+            </a>
+        </div>
+    {% endif %}
+</div>

@@ -1,0 +1,318 @@
+{% extends 'base.html.twig' %}
+{% block title %}Accueil{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+/* ── HERO ── */
+.hero {
+    min-height: 92vh;
+    display: flex; align-items: center;
+    position: relative; overflow: hidden;
+    padding: 4rem 0;
+}
+.hero-bg {
+    position: absolute; inset: 0;
+    background:
+        radial-gradient(ellipse 80% 60% at 60% 40%, rgba(200,146,58,.1) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 20% 70%, rgba(100,80,200,.06) 0%, transparent 50%);
+}
+.hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 80%);
+}
+.hero-content {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem; align-items: center;
+    max-width: 1280px; margin: 0 auto; padding: 0 2rem;
+    width: 100%;
+}
+.hero-left { animation: fadeUp .8s .1s both; }
+.hero-eyebrow {
+    display: inline-flex; align-items: center; gap: .6rem;
+    font-size: .72rem; font-weight: 500; letter-spacing: .22em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 1.5rem;
+    padding: .4rem 1rem; background: var(--gold-pale);
+    border: 1px solid rgba(200,146,58,.25); border-radius: 100px;
+}
+.hero-title { margin-bottom: 1.5rem; }
+.hero-title em { font-style: italic; color: var(--gold-l); }
+.hero-sub { font-size: 1.05rem; color: var(--text-m); max-width: 440px; margin-bottom: 2.5rem; line-height: 1.8; }
+.hero-cta { display: flex; gap: 1rem; flex-wrap: wrap; }
+.hero-stats {
+    display: flex; gap: 2.5rem; margin-top: 3rem;
+    padding-top: 2rem; border-top: 1px solid var(--border);
+}
+.stat-item .num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem; font-weight: 300; line-height: 1;
+    color: var(--text); margin-bottom: .25rem;
+}
+.stat-item .num span { color: var(--gold-l); }
+.stat-item .lbl { font-size: .75rem; color: var(--text-m); letter-spacing: .05em; }
+
+/* FLOATING PROPERTY CARD */
+.hero-right { position: relative; animation: fadeUp .8s .3s both; }
+.hero-card-wrap {
+    perspective: 1000px;
+    display: flex; justify-content: center; align-items: center;
+}
+.hero-floating-card {
+    width: 340px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-h);
+    border-radius: 24px; overflow: hidden;
+    box-shadow: 0 40px 100px rgba(0,0,0,.7), 0 0 60px rgba(200,146,58,.15);
+    animation: float 6s ease-in-out infinite;
+    position: relative;
+}
+@keyframes float {
+    0%,100% { transform: translateY(0) rotateY(-4deg) rotateX(2deg); }
+    50%      { transform: translateY(-20px) rotateY(4deg) rotateX(-2deg); }
+}
+.hero-card-img { width:100%; height:200px; object-fit:cover; display:block; }
+.hero-card-body { padding:1.5rem; }
+.hero-card-badge {
+    font-size:.7rem; letter-spacing:.15em; text-transform:uppercase;
+    color:var(--gold); margin-bottom:.5rem; display:block;
+}
+.hero-card-title { font-family:'Cormorant Garamond',serif; font-size:1.5rem; margin-bottom:.5rem; }
+.hero-card-price { font-size:.9rem; color:var(--text-m); }
+.hero-card-price strong { color:var(--gold-l); font-size:1.2rem; }
+.hero-card-footer {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:.8rem 1.5rem; border-top:1px solid var(--border);
+    font-size:.8rem; color:var(--text-m);
+}
+
+/* FLOATING BADGES */
+.float-badge {
+    position:absolute; background:var(--surface-2);
+    border:1px solid var(--border-h); border-radius:12px;
+    padding:.6rem 1rem; font-size:.8rem;
+    box-shadow:var(--shadow); animation:float2 7s ease-in-out infinite alternate;
+}
+.float-badge-1 { top:-20px; right:-30px; animation-delay:-2s; }
+.float-badge-2 { bottom:30px; left:-40px; animation-delay:-4s; }
+.float-badge .val { font-family:'Cormorant Garamond',serif; font-size:1.4rem; color:var(--gold-l); }
+@keyframes float2 { from{transform:translateY(0)} to{transform:translateY(-12px)} }
+
+/* SECTIONS */
+.section { padding: 6rem 0; }
+.section-header { margin-bottom: 3.5rem; }
+.section-header h2 { margin-bottom: .75rem; }
+.section-header p { color: var(--text-m); font-size: 1rem; max-width: 500px; }
+
+/* ADS GRID */
+.ads-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+/* HOSTS SECTION */
+.hosts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.5rem;
+}
+.host-card {
+    display: flex; gap: 1.5rem; align-items: flex-start;
+    padding: 1.8rem; position: relative; overflow: hidden;
+}
+.host-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-l));
+    opacity: 0; transition: opacity .3s;
+}
+.host-card:hover::before { opacity: 1; }
+.host-img { width: 70px; height: 70px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border-h); flex-shrink: 0; }
+.host-info { flex: 1; }
+.host-name { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; margin-bottom: .25rem; }
+.host-intro { font-size: .88rem; color: var(--text-m); line-height: 1.6; margin-bottom: 1rem; }
+.host-meta { display: flex; gap: 1rem; font-size: .78rem; color: var(--text-s); }
+.host-meta span { display: flex; align-items: center; gap: .35rem; }
+.host-meta i { color: var(--gold); }
+
+/* CTA SECTION */
+.cta-section {
+    padding: 6rem 0; text-align: center; position: relative;
+}
+.cta-box {
+    max-width: 680px; margin: 0 auto;
+    padding: 4rem 3rem;
+    background: linear-gradient(135deg, var(--surface-2), var(--surface-3));
+    border: 1px solid var(--border-h);
+    border-radius: 32px;
+    position: relative; overflow: hidden;
+}
+.cta-box::before {
+    content: '';
+    position: absolute; inset: -1px;
+    border-radius: 32px;
+    background: linear-gradient(135deg, rgba(200,146,58,.3), transparent, rgba(200,146,58,.15));
+    pointer-events: none;
+}
+.cta-box h2 { margin-bottom: 1rem; }
+.cta-box p { color: var(--text-m); margin-bottom: 2rem; font-size: 1rem; }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+@media(max-width:900px){
+    .hero-content { grid-template-columns:1fr; }
+    .hero-right { display:none; }
+    .hero-stats { gap:1.5rem; }
+}
+@media(max-width:600px){ .ads-grid,.hosts-grid { grid-template-columns:1fr; } }
+</style>
+{% endblock %}
+
+{% block body %}
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+
+    <div class="hero-content">
+        <div class="hero-left">
+            <div class="hero-eyebrow">
+                <i class="fa fa-star"></i> Plateforme de prestige
+            </div>
+            <h1 class="hero-title">
+                Votre prochain<br>
+                <em>séjour d'exception</em><br>
+                commence ici
+            </h1>
+            <p class="hero-sub">
+                Découvrez des propriétés uniques sélectionnées avec soin, et réservez en quelques instants auprès de propriétaires de confiance.
+            </p>
+            <div class="hero-cta">
+                <a href="{{ path('ads_index') }}" class="btn btn-gold">
+                    <i class="fa fa-search"></i> Explorer les annonces
+                </a>
+                {% if not app.user %}
+                    <a href="{{ path('account_register') }}" class="btn btn-ghost">
+                        Devenir hôte
+                    </a>
+                {% endif %}
+            </div>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <div class="num">30<span>+</span></div>
+                    <div class="lbl">Propriétés</div>
+                </div>
+                <div class="stat-item">
+                    <div class="num">11<span>+</span></div>
+                    <div class="lbl">Hôtes vérifiés</div>
+                </div>
+                <div class="stat-item">
+                    <div class="num">99<span>%</span></div>
+                    <div class="lbl">Satisfaction</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-right">
+            <div class="hero-card-wrap">
+                <div class="hero-floating-card">
+                    <img src="https://picsum.photos/700/400?random=42" alt="Propriété" class="hero-card-img">
+                    <div class="hero-card-body">
+                        <span class="hero-card-badge"><i class="fa fa-crown"></i> Coup de cœur</span>
+                        <div class="hero-card-title">Villa Prestige Marrakech</div>
+                        <div class="hero-card-price"><strong>850 Dhs</strong> / nuit</div>
+                    </div>
+                    <div class="hero-card-footer">
+                        <span><i class="fa fa-star" style="color:var(--gold)"></i> 4.9 · 24 avis</span>
+                        <span class="badge-gold">Disponible</span>
+                    </div>
+                </div>
+
+                <div class="float-badge float-badge-1">
+                    <div class="val">139</div>
+                    <div style="font-size:.7rem;color:var(--text-m)">Réservations</div>
+                </div>
+                <div class="float-badge float-badge-2">
+                    <i class="fa fa-shield-alt" style="color:var(--gold)"></i>
+                    <span style="margin-left:.4rem">Paiement sécurisé</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- TOP ADS -->
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-label">Sélection</div>
+            <h2>Nos propriétés <em class="gold">stars</em></h2>
+            <p>Les adresses les mieux notées par notre communauté de voyageurs.</p>
+        </div>
+        <div class="ads-grid">
+            {% for data in ads %}
+                {% include "ad/_ad.html.twig" with {'ad': data.annonce} %}
+            {% endfor %}
+        </div>
+        <div style="text-align:center;margin-top:3rem">
+            <a href="{{ path('ads_index') }}" class="btn btn-ghost">
+                Voir toutes les annonces <i class="fa fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- HOSTS -->
+<section class="section" style="background:var(--deep);margin:0;padding:6rem 0">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-label">Communauté</div>
+            <h2>Nos hôtes <em class="gold">d'exception</em></h2>
+            <p>Des propriétaires passionnés qui rendent chaque séjour inoubliable.</p>
+        </div>
+        <div class="hosts-grid">
+            {% for data in users %}
+                <div class="card-3d host-card">
+                    <img src="{{ data.user.picture }}" alt="{{ data.user.fullName }}" class="host-img">
+                    <div class="host-info">
+                        <div class="host-name">{{ data.user.fullName }}</div>
+                        <p class="host-intro">{{ data.user.introduction }}</p>
+                        <div class="host-meta">
+                            <span><i class="fa fa-home"></i> {{ data.user.ads|length }} annonces</span>
+                        </div>
+                        <a href="{{ path('user_show', {'slug': data.user.slug}) }}" class="btn btn-ghost btn-sm" style="margin-top:1rem">
+                            Voir le profil
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+{% if not app.user %}
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-box">
+            <div class="section-label" style="justify-content:center">Rejoindre</div>
+            <h2>Prêt à <em class="gold">commencer ?</em></h2>
+            <p>Créez votre compte gratuitement et publiez votre première annonce en moins de 5 minutes.</p>
+            <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+                <a href="{{ path('account_register') }}" class="btn btn-gold">
+                    <i class="fa fa-user-plus"></i> Créer un compte
+                </a>
+                <a href="{{ path('account_login') }}" class="btn btn-ghost">Se connecter</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

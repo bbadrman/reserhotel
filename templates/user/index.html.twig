@@ -1,0 +1,91 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ user.fullName }}{% endblock %}
+{% block body %}
+<style>
+.profile-hero{padding:6rem 0 3rem;position:relative;overflow:hidden;border-bottom:1px solid var(--border);}
+.profile-hero::before{content:'';position:absolute;top:-40%;right:-10%;width:600px;height:600px;background:radial-gradient(circle,rgba(200,146,58,.07),transparent 60%);pointer-events:none;}
+.profile-top{display:flex;align-items:center;gap:2.5rem;flex-wrap:wrap;}
+.profile-img-wrap{position:relative;}
+.profile-img{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid var(--border-h);box-shadow:0 0 40px rgba(200,146,58,.2);}
+.profile-badge{position:absolute;bottom:4px;right:4px;width:28px;height:28px;background:linear-gradient(135deg,var(--gold),var(--gold-l));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.65rem;color:var(--void);}
+.profile-info h1{font-size:clamp(2rem,4vw,3rem);margin-bottom:.5rem;}
+.profile-intro{color:var(--text-m);font-size:1rem;max-width:500px;}
+.profile-stats{display:flex;gap:2rem;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border);}
+.p-stat .n{font-family:'Cormorant Garamond',serif;font-size:2rem;color:var(--gold-l);}
+.p-stat .l{font-size:.75rem;color:var(--text-m);}
+.profile-body{padding:4rem 0 6rem;}
+.profile-grid{display:grid;grid-template-columns:1fr 320px;gap:3rem;align-items:start;}
+.profile-desc{font-size:.95rem;color:var(--text-m);line-height:1.9;}
+.profile-desc p{margin-bottom:1rem;}
+.profile-ads{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem;}
+.profile-sidebar{position:sticky;top:100px;}
+.contact-card{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;}
+.contact-card-header{padding:1.5rem;background:linear-gradient(135deg,var(--surface-3),var(--surface-2));border-bottom:1px solid var(--border);text-align:center;}
+.contact-card-body{padding:1.5rem;}
+.contact-item{display:flex;align-items:center;gap:.75rem;padding:.6rem 0;font-size:.88rem;color:var(--text-m);border-bottom:1px solid var(--border);}
+.contact-item:last-child{border:none;}
+.contact-item i{color:var(--gold);width:16px;}
+@media(max-width:900px){.profile-grid{grid-template-columns:1fr;}.profile-sidebar{position:static;}}
+</style>
+
+<div class="profile-hero">
+    <div class="container">
+        <div class="profile-top">
+            <div class="profile-img-wrap">
+                <img src="{{ user.picture }}" alt="{{ user.fullName }}" class="profile-img">
+                <div class="profile-badge"><i class="fa fa-check"></i></div>
+            </div>
+            <div class="profile-info">
+                <div class="section-label">Hôte vérifié</div>
+                <h1>{{ user.fullName }}</h1>
+                <p class="profile-intro">{{ user.introduction }}</p>
+                <div class="profile-stats">
+                    <div class="p-stat"><div class="n">{{ user.ads|length }}</div><div class="l">Annonces</div></div>
+                    <div class="p-stat"><div class="n">{{ user.bookings|length }}</div><div class="l">Réservations</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="profile-body">
+    <div class="container">
+        <div class="profile-grid">
+            <div>
+                <div class="section-label" style="margin-bottom:1.5rem">À propos</div>
+                <div class="profile-desc">{{ user.description|raw }}</div>
+
+                {% if user.ads|length > 0 %}
+                    <div style="margin-top:3rem">
+                        <div class="section-label" style="margin-bottom:1.5rem">Ses propriétés</div>
+                        <div class="profile-ads">
+                            {% for ad in user.ads %}
+                                {% include "ad/_ad.html.twig" %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="profile-sidebar">
+                <div class="contact-card">
+                    <div class="contact-card-header">
+                        <img src="{{ user.picture }}" alt="{{ user.fullName }}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--border-h);margin-bottom:.75rem;display:block;margin-left:auto;margin-right:auto">
+                        <div style="font-family:'Cormorant Garamond',serif;font-size:1.4rem">{{ user.fullName }}</div>
+                    </div>
+                    <div class="contact-card-body">
+                        <div class="contact-item"><i class="fa fa-home"></i> {{ user.ads|length }} annonce{% if user.ads|length != 1 %}s{% endif %}</div>
+                        <div class="contact-item"><i class="fa fa-calendar"></i> {{ user.bookings|length }} réservation{% if user.bookings|length != 1 %}s{% endif %}</div>
+                        <div class="contact-item"><i class="fa fa-shield-alt"></i> Hôte vérifié</div>
+                        {% if app.user and app.user != user %}
+                            <a href="{{ path('ads_index') }}" class="btn btn-gold" style="width:100%;justify-content:center;margin-top:1rem">
+                                <i class="fa fa-search"></i> Voir toutes les annonces
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

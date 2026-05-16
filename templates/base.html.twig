@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SÉJOUR{% endblock %} — Réservation de Prestige</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    {% block stylesheets %}{% endblock %}
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --void:      #06060c;
+            --deep:      #0b0b13;
+            --surface:   #111119;
+            --surface-2: #181824;
+            --surface-3: #1f1f2e;
+            --border:    rgba(255,255,255,0.07);
+            --border-h:  rgba(255,255,255,0.15);
+            --gold:      #c8923a;
+            --gold-l:    #e5b56a;
+            --gold-pale: rgba(200,146,58,0.12);
+            --gold-glow: rgba(200,146,58,0.25);
+            --text:      #ede9e0;
+            --text-m:    #7a7688;
+            --text-s:    #4a4858;
+            --r: 16px; --r-lg: 24px;
+            --shadow:    0 8px 40px rgba(0,0,0,0.6);
+            --shadow-lg: 0 24px 80px rgba(0,0,0,0.8);
+            --glow:      0 0 60px rgba(200,146,58,0.2);
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            background: var(--void); color: var(--text);
+            font-family: 'Outfit', sans-serif; font-weight: 300;
+            line-height: 1.7; min-height: 100vh; overflow-x: hidden;
+        }
+        body::before {
+            content: ''; position: fixed; inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+            background-size: 200px; pointer-events: none; z-index: 0; mix-blend-mode: overlay;
+        }
+        h1,h2,h3,h4,.serif { font-family:'Cormorant Garamond',serif; font-weight:300; }
+        h1 { font-size:clamp(2.8rem,6vw,5.5rem); line-height:1.05; letter-spacing:-0.02em; }
+        h2 { font-size:clamp(2rem,4vw,3.5rem); line-height:1.1; }
+        h3 { font-size:clamp(1.4rem,2.5vw,2rem); }
+        a { color:inherit; text-decoration:none; }
+        .container { max-width:1280px; margin:0 auto; padding:0 2rem; }
+        .gold { color:var(--gold-l); }
+
+        /* BUTTONS */
+        .btn {
+            display:inline-flex; align-items:center; gap:.5rem;
+            padding:.85rem 2rem; border-radius:4px;
+            font-family:'Outfit',sans-serif; font-size:.8rem;
+            font-weight:500; letter-spacing:.16em; text-transform:uppercase;
+            cursor:pointer; border:none;
+            transition:all .3s cubic-bezier(.25,.8,.25,1);
+            white-space:nowrap;
+        }
+        .btn-gold {
+            background:linear-gradient(135deg,var(--gold),var(--gold-l));
+            color:var(--void); font-weight:600;
+            box-shadow:0 4px 24px var(--gold-glow);
+        }
+        .btn-gold:hover { transform:translateY(-2px); box-shadow:0 8px 40px var(--gold-glow); color:var(--void); }
+        .btn-ghost { background:transparent; color:var(--text); border:1px solid var(--border-h); }
+        .btn-ghost:hover { border-color:var(--gold); color:var(--gold-l); }
+        .btn-danger { background:rgba(192,57,43,.15); color:#e74c3c; border:1px solid rgba(192,57,43,.3); }
+        .btn-danger:hover { background:rgba(192,57,43,.25); }
+        .btn-secondary { background:var(--surface-3); color:var(--text); border:1px solid var(--border); }
+        .btn-secondary:hover { border-color:var(--border-h); }
+        .btn-sm { padding:.45rem 1.1rem; font-size:.72rem; }
+
+        /* CARDS */
+        .card-3d {
+            background:var(--surface-2); border:1px solid var(--border);
+            border-radius:var(--r-lg); overflow:hidden;
+            transition:transform .4s cubic-bezier(.25,.8,.25,1), box-shadow .4s, border-color .4s;
+            transform-style:preserve-3d; will-change:transform;
+        }
+        .card-3d:hover { box-shadow:var(--shadow-lg),var(--glow); border-color:var(--border-h); }
+
+        /* GLASS */
+        .glass {
+            background:rgba(255,255,255,.04);
+            backdrop-filter:blur(20px) saturate(1.5);
+            -webkit-backdrop-filter:blur(20px) saturate(1.5);
+            border:1px solid var(--border); border-radius:var(--r);
+        }
+
+        /* SECTION LABEL */
+        .section-label {
+            display:inline-flex; align-items:center; gap:.6rem;
+            font-size:.72rem; font-weight:500; letter-spacing:.22em;
+            text-transform:uppercase; color:var(--gold); margin-bottom:1rem;
+        }
+        .section-label::before { content:''; width:2rem; height:1px; background:var(--gold); }
+
+        /* FLASH */
+        .flash-container { position:fixed; top:5.5rem; right:1.5rem; z-index:9000; display:flex; flex-direction:column; gap:.75rem; }
+        .flash {
+            padding:.9rem 1.4rem; border-radius:var(--r); font-size:.88rem; max-width:360px;
+            display:flex; align-items:flex-start; gap:.75rem;
+            animation:slideIn .4s cubic-bezier(.25,.8,.25,1) both;
+            backdrop-filter:blur(20px);
+        }
+        .flash-success { background:rgba(30,132,73,.2); border:1px solid rgba(30,132,73,.4); color:#58d68d; }
+        .flash-warning { background:rgba(211,84,0,.2);  border:1px solid rgba(211,84,0,.4);  color:#e59866; }
+        .flash-danger  { background:rgba(192,57,43,.2); border:1px solid rgba(192,57,43,.4); color:#ec7063; }
+        .flash-info    { background:rgba(41,128,185,.2);border:1px solid rgba(41,128,185,.4);color:#7fb3d3; }
+        @keyframes slideIn { from{opacity:0;transform:translateX(40px)} to{opacity:1;transform:translateX(0)} }
+
+        /* MISC */
+        .stars { color:var(--gold); }
+        .badge-gold {
+            display:inline-block; padding:.2rem .8rem; border-radius:100px;
+            font-size:.7rem; font-weight:500; letter-spacing:.1em; text-transform:uppercase;
+            background:var(--gold-pale); color:var(--gold-l); border:1px solid rgba(200,146,58,.25);
+        }
+        .avatar { border-radius:50%; object-fit:cover; border:2px solid var(--border); }
+        .page-hero { padding:8rem 0 4rem; position:relative; overflow:hidden; }
+        .page-hero::before {
+            content:''; position:absolute; top:-50%; left:-20%; width:60%; height:200%;
+            background:radial-gradient(ellipse,rgba(200,146,58,.07) 0%,transparent 60%);
+            pointer-events:none;
+        }
+        .orb { position:absolute; border-radius:50%; filter:blur(80px); pointer-events:none; animation:drift 12s ease-in-out infinite alternate; }
+        @keyframes drift { from{transform:translate(0,0) scale(1)} to{transform:translate(30px,-20px) scale(1.05)} }
+
+        /* FORMS */
+        .form-group { margin-bottom:1.5rem; }
+        .form-label { display:block; font-size:.75rem; font-weight:500; letter-spacing:.14em; text-transform:uppercase; color:var(--text-m); margin-bottom:.6rem; }
+        .form-control {
+            width:100%; padding:.9rem 1.2rem;
+            background:var(--surface-3); border:1px solid var(--border);
+            border-radius:8px; color:var(--text);
+            font-family:'Outfit',sans-serif; font-size:.95rem;
+            transition:border-color .3s,box-shadow .3s; outline:none;
+        }
+        .form-control:focus { border-color:var(--gold); box-shadow:0 0 0 3px var(--gold-pale); }
+        .form-control::placeholder { color:var(--text-s); }
+        textarea.form-control { resize:vertical; min-height:120px; }
+        select.form-control { appearance:none; cursor:pointer; }
+        .invalid-feedback { color:#ec7063; font-size:.82rem; margin-top:.4rem; display:block; }
+
+        ::-webkit-scrollbar { width:5px; }
+        ::-webkit-scrollbar-track { background:var(--void); }
+        ::-webkit-scrollbar-thumb { background:var(--surface-3); border-radius:3px; }
+        ::-webkit-scrollbar-thumb:hover { background:var(--gold); }
+        @media(max-width:768px){.container{padding:0 1.2rem;}}
+    </style>
+</head>
+<body>
+    {% include "partiels/header.html.twig" %}
+
+    <div class="flash-container">
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="flash flash-{{ label }}">
+                    <i class="fa fa-{% if label=='success' %}check-circle{% elseif label=='warning' %}exclamation-triangle{% elseif label=='danger' %}times-circle{% else %}info-circle{% endif %}"></i>
+                    <span>{{ message|raw }}</span>
+                </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+
+    {% block body %}{% endblock %}
+
+    {% include "partiels/footer.html.twig" %}
+
+    <script>
+        document.querySelectorAll('.flash').forEach(el => {
+            setTimeout(() => {
+                el.style.transition='all .4s'; el.style.opacity='0'; el.style.transform='translateX(40px)';
+                setTimeout(()=>el.remove(),400);
+            }, 5000);
+        });
+
+        const nav=document.getElementById('main-nav');
+        if(nav) window.addEventListener('scroll',()=>nav.classList.toggle('nav-scrolled',scrollY>60));
+
+        document.querySelectorAll('.card-3d').forEach(card=>{
+            card.addEventListener('mousemove',e=>{
+                const r=card.getBoundingClientRect();
+                const x=(e.clientX-r.left)/r.width-.5;
+                const y=(e.clientY-r.top)/r.height-.5;
+                card.style.transform=`translateY(-8px) rotateY(${x*8}deg) rotateX(${-y*6}deg)`;
+            });
+            card.addEventListener('mouseleave',()=>{card.style.transform='';});
+        });
+    </script>
+    {% block javascripts %}{% endblock %}
+</body>
+</html>

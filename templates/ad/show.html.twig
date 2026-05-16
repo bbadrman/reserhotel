@@ -1,0 +1,300 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ ad.title }}{% endblock %}
+
+{% block body %}
+<style>
+/* HERO */
+.ad-hero {
+    height: 70vh; min-height: 500px; position: relative;
+    display: flex; align-items: flex-end;
+    overflow: hidden;
+}
+.ad-hero-bg {
+    position: absolute; inset: 0;
+    background-size: cover; background-position: center;
+    transform-origin: center; transition: transform 8s ease;
+}
+.ad-hero:hover .ad-hero-bg { transform: scale(1.04); }
+.ad-hero-gradient {
+    position: absolute; inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(6,6,12,0.2) 0%,
+        rgba(6,6,12,0.5) 40%,
+        rgba(6,6,12,0.9) 100%
+    );
+}
+.ad-hero-content {
+    position: relative; z-index: 1;
+    padding: 3rem 0; width: 100%;
+}
+.ad-hero-top { display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:1.5rem; }
+.ad-hero-title { font-size: clamp(2rem,5vw,4rem); font-weight:300; line-height:1.1; margin-bottom:.75rem; }
+.ad-hero-sub { display:flex; align-items:center; gap:1.5rem; flex-wrap:wrap; }
+.ad-hero-badge { display:flex; align-items:center; gap:.4rem; font-size:.85rem; color:var(--text-m); }
+.ad-hero-badge i { color:var(--gold); }
+.ad-hero-actions { display:flex; gap:.75rem; flex-shrink:0; }
+
+/* BODY LAYOUT */
+.ad-body { padding: 4rem 0 6rem; }
+.ad-grid { display: grid; grid-template-columns: 1fr 380px; gap: 3rem; align-items: start; }
+
+/* MAIN CONTENT */
+.ad-section { margin-bottom: 3rem; }
+.ad-section-title {
+    font-size: .72rem; font-weight:500; letter-spacing:.2em;
+    text-transform:uppercase; color:var(--gold);
+    margin-bottom: 1.2rem; display:flex; align-items:center; gap:.6rem;
+}
+.ad-section-title::before { content:''; width:1.5rem; height:1px; background:var(--gold); }
+.ad-content-text { font-size:.97rem; color:var(--text-m); line-height:1.9; }
+.ad-content-text p { margin-bottom:1rem; }
+
+/* IMAGE GALLERY */
+.gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:.75rem; margin-top:1.2rem; }
+.gallery-item { border-radius: var(--r); overflow:hidden; aspect-ratio:4/3; cursor:zoom-in; }
+.gallery-item img { width:100%; height:100%; object-fit:cover; transition:transform .4s; display:block; }
+.gallery-item:hover img { transform:scale(1.08); }
+
+/* COMMENTS */
+.comment-item {
+    padding: 1.5rem; border-radius: var(--r);
+    background: var(--surface-2); border: 1px solid var(--border);
+    margin-bottom: 1rem;
+    transition: border-color .3s;
+}
+.comment-item:hover { border-color: var(--border-h); }
+.comment-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:.75rem; }
+.comment-author { display:flex; align-items:center; gap:.75rem; }
+.comment-author-name { font-weight:500; font-size:.9rem; }
+.comment-stars { color:var(--gold); font-size:.85rem; }
+.comment-text { font-size:.9rem; color:var(--text-m); line-height:1.7; font-style:italic; }
+.comment-text::before { content:'"'; color:var(--gold-l); font-size:1.5rem; font-family:'Cormorant Garamond',serif; line-height:0; vertical-align:-.4rem; margin-right:.2rem; }
+
+/* RATING SUMMARY */
+.rating-summary {
+    padding: 2rem; border-radius: var(--r-lg);
+    background: linear-gradient(135deg, var(--surface-2), var(--surface-3));
+    border: 1px solid var(--border-h);
+    margin-bottom: 2rem; text-align: center;
+}
+.rating-big { font-family:'Cormorant Garamond',serif; font-size:4rem; color:var(--gold-l); line-height:1; }
+.rating-count { font-size:.82rem; color:var(--text-m); margin-top:.25rem; }
+
+/* SIDEBAR */
+.ad-sidebar { position: sticky; top: 100px; }
+.booking-card {
+    background: var(--surface-2); border: 1px solid var(--border-h);
+    border-radius: var(--r-lg); overflow: hidden;
+    box-shadow: var(--shadow);
+}
+.booking-card-header {
+    padding: 2rem; border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, var(--surface-3), var(--surface-2));
+}
+.booking-price { margin-bottom: .25rem; }
+.booking-price .amount { font-family:'Cormorant Garamond',serif; font-size:2.8rem; color:var(--gold-l); }
+.booking-price .unit { font-size:.85rem; color:var(--text-m); }
+.booking-card-body { padding: 2rem; }
+.booking-feature {
+    display: flex; align-items: center; gap: .75rem;
+    padding: .75rem 0; border-bottom: 1px solid var(--border);
+    font-size: .9rem; color: var(--text-m);
+}
+.booking-feature:last-child { border-bottom: none; }
+.booking-feature i { width:20px; color:var(--gold); text-align:center; }
+
+/* HOST WIDGET */
+.host-widget {
+    margin-top: 1.5rem; padding: 1.8rem;
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+}
+.host-widget-top { display:flex; align-items:center; gap:1rem; margin-bottom:1rem; }
+.host-widget-name { font-family:'Cormorant Garamond',serif; font-size:1.4rem; }
+.host-widget-stat { font-size:.82rem; color:var(--text-m); }
+.host-widget-desc { font-size:.88rem; color:var(--text-m); line-height:1.7; }
+
+@media(max-width:900px){
+    .ad-grid { grid-template-columns:1fr; }
+    .ad-sidebar { position:static; }
+    .ad-hero { height:50vh; }
+}
+</style>
+
+<!-- HERO -->
+<div class="ad-hero">
+    <div class="ad-hero-bg" style="background-image:url('{{ ad.coverImage }}')"></div>
+    <div class="ad-hero-gradient"></div>
+    <div class="ad-hero-content">
+        <div class="container">
+            <div class="ad-hero-top">
+                <div>
+                    <span class="section-label">Propriété</span>
+                    <h1 class="ad-hero-title">{{ ad.title }}</h1>
+                    <div class="ad-hero-sub">
+                        <span class="ad-hero-badge"><i class="fa fa-bed"></i> {{ ad.rooms }} chambres</span>
+                        {% if ad.comments|length > 0 %}
+                            <span class="ad-hero-badge">
+                                <i class="fa fa-star"></i>
+                                {{ ad.avgRatings|number_format(1) }} · {{ ad.comments|length }} avis
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if app.user and app.user == ad.author %}
+                    <div class="ad-hero-actions">
+                        <a href="{{ path('ads_edit', {'slug': ad.slug}) }}" class="btn btn-ghost btn-sm">
+                            <i class="fa fa-pen"></i> Modifier
+                        </a>
+                        <a href="{{ path('ads_delete', {'slug': ad.slug}) }}" class="btn btn-danger btn-sm"
+                           onclick="return confirm('Supprimer cette annonce ?')">
+                            <i class="fa fa-trash"></i> Supprimer
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- BODY -->
+<div class="ad-body">
+    <div class="container">
+        <div class="ad-grid">
+
+            <!-- MAIN -->
+            <div class="ad-main">
+
+                <!-- DESCRIPTION -->
+                <div class="ad-section">
+                    <div class="ad-section-title">Description</div>
+                    <div class="ad-content-text">{{ ad.content|raw }}</div>
+                </div>
+
+                <!-- GALLERY -->
+                {% if ad.images|length > 0 %}
+                <div class="ad-section">
+                    <div class="ad-section-title">Galerie photos</div>
+                    <div class="gallery">
+                        {% for image in ad.images %}
+                            <div class="gallery-item">
+                                <img src="{{ image.url }}" alt="{{ image.caption }}">
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- COMMENTS -->
+                <div class="ad-section">
+                    <div class="ad-section-title">Avis des voyageurs</div>
+
+                    {% if ad.comments|length > 0 %}
+                        <div class="rating-summary">
+                            <div class="rating-big">{{ ad.avgRatings|number_format(1) }}</div>
+                            <div class="stars">
+                                {% for i in 1..5 %}
+                                    <i class="fa{% if i <= ad.avgRatings %} fa-star{% else %} fa-star-o{% endif %}"></i>
+                                {% endfor %}
+                            </div>
+                            <div class="rating-count">Basé sur {{ ad.comments|length }} avis</div>
+                        </div>
+
+                        {% for comment in ad.comments %}
+                            <div class="comment-item">
+                                <div class="comment-header">
+                                    <div class="comment-author">
+                                        <img src="{{ comment.author.picture }}" alt="{{ comment.author.fullName }}"
+                                             class="avatar" style="width:40px;height:40px">
+                                        <div>
+                                            <div class="comment-author-name">{{ comment.author.fullName }}</div>
+                                            <div class="comment-stars">
+                                                {% for i in 1..5 %}★{% endfor %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <span class="badge-gold">{{ comment.rating }}/5</span>
+                                </div>
+                                <p class="comment-text">{{ comment.content }}</p>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div style="text-align:center;padding:3rem;color:var(--text-s)">
+                            <i class="fa fa-comment" style="font-size:2rem;display:block;margin-bottom:1rem;color:var(--surface-3)"></i>
+                            Aucun avis pour le moment. Soyez le premier à partager votre expérience !
+                        </div>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <!-- SIDEBAR -->
+            <div class="ad-sidebar">
+                <div class="booking-card">
+                    <div class="booking-card-header">
+                        <div class="booking-price">
+                            <span class="amount">{{ ad.price|number_format(0, ',', ' ') }}</span>
+                            <span class="unit"> Dhs / nuit</span>
+                        </div>
+                        {% if ad.comments|length > 0 %}
+                            <div style="font-size:.82rem;color:var(--text-m);margin-top:.25rem">
+                                <i class="fa fa-star" style="color:var(--gold)"></i>
+                                {{ ad.avgRatings|number_format(1) }} · {{ ad.comments|length }} avis
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="booking-card-body">
+                        <div class="booking-feature"><i class="fa fa-bed"></i> {{ ad.rooms }} chambres disponibles</div>
+                        <div class="booking-feature"><i class="fa fa-shield-alt"></i> Paiement sécurisé</div>
+                        <div class="booking-feature"><i class="fa fa-calendar-check"></i> Confirmation immédiate</div>
+                        <div class="booking-feature"><i class="fa fa-headset"></i> Support 24h/24</div>
+
+                        <div style="margin-top:1.5rem">
+                            {% if app.user %}
+                                {% if app.user != ad.author %}
+                                    <a href="{{ path('booking_create', {'slug': ad.slug}) }}" class="btn btn-gold" style="width:100%;justify-content:center">
+                                        <i class="fa fa-calendar-plus"></i> Réserver maintenant
+                                    </a>
+                                {% else %}
+                                    <div style="text-align:center;font-size:.85rem;color:var(--text-m);padding:.75rem;background:var(--surface-3);border-radius:8px">
+                                        Vous êtes propriétaire de cette annonce
+                                    </div>
+                                {% endif %}
+                            {% else %}
+                                <a href="{{ path('account_login') }}" class="btn btn-gold" style="width:100%;justify-content:center">
+                                    <i class="fa fa-sign-in-alt"></i> Connexion pour réserver
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HOST -->
+                {% set a = ad.author %}
+                <div class="host-widget">
+                    <div class="host-widget-top">
+                        <a href="{{ path('user_show', {'slug': a.slug}) }}">
+                            <img src="{{ a.picture }}" alt="{{ a.fullName }}" class="avatar" style="width:56px;height:56px">
+                        </a>
+                        <div>
+                            <div class="host-widget-name">
+                                <a href="{{ path('user_show', {'slug': a.slug}) }}">{{ a.fullName }}</a>
+                            </div>
+                            <div class="host-widget-stat">
+                                <i class="fa fa-home" style="color:var(--gold)"></i>
+                                {{ a.ads|length }} annonce{% if a.ads|length > 1 %}s{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <p class="host-widget-desc">{{ a.introduction }}</p>
+                    <a href="{{ path('user_show', {'slug': a.slug}) }}" class="btn btn-ghost btn-sm" style="margin-top:1rem;width:100%;justify-content:center">
+                        Voir le profil
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
