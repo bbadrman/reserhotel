@@ -1,48 +1,360 @@
 {% extends 'base.html.twig' %}
+{% block title %}Mon profil{% endblock %}
 
-{% block title %}Modification du profil utilisateur
+{% block stylesheets %}
+{{ parent() }}
+<style>
+.profile-page { padding: 3rem 0 6rem; }
+
+/* Breadcrumb */
+.breadcrumb {
+    display: flex; align-items: center; gap: .5rem;
+    font-size: .78rem; color: var(--text-m); margin-bottom: 2.5rem;
+}
+.breadcrumb a { color: var(--text-m); transition: color .2s; }
+.breadcrumb a:hover { color: var(--teal); }
+.breadcrumb i { font-size: .6rem; color: var(--text-s); }
+
+/* Header */
+.profile-header { margin-bottom: 2.5rem; }
+.profile-header h1 { margin-bottom: .4rem; }
+.profile-header p { color: var(--text-m); font-size: .95rem; }
+
+/* Grid */
+.profile-grid {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 2rem; align-items: start;
+}
+
+/* Avatar card */
+.avatar-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border-h);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    position: sticky; top: 100px;
+}
+.avatar-card-top {
+    padding: 2.5rem 1.5rem 1.5rem;
+    background: var(--teal);
+    text-align: center;
+    position: relative; overflow: hidden;
+}
+.avatar-card-top::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url('/images/zalij.jpg') center/300px;
+    opacity: .1; pointer-events: none;
+}
+.avatar-preview-wrap {
+    position: relative; display: inline-block;
+    margin-bottom: 1rem;
+}
+.avatar-preview {
+    width: 100px; height: 100px; border-radius: 50%; object-fit: cover;
+    border: 3px solid rgba(255,255,255,.35);
+    box-shadow: 0 4px 20px rgba(0,0,0,.25);
+    display: block;
+    background: var(--surface);
+}
+.avatar-verified {
+    position: absolute; bottom: 4px; right: 4px;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--gold); border: 2px solid var(--teal);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .6rem; color: #fff;
+}
+.avatar-card-top .user-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; font-weight: 500; color: #fff;
+    position: relative; z-index: 1;
+}
+.avatar-card-top .user-email {
+    font-size: .8rem; color: rgba(255,255,255,.6);
+    position: relative; z-index: 1; margin-top: .2rem;
+}
+.avatar-card-links { padding: 1.25rem 1.5rem; }
+.avatar-link {
+    display: flex; align-items: center; gap: .75rem;
+    padding: .7rem .9rem; border-radius: 8px;
+    font-size: .85rem; color: var(--text-m);
+    transition: all .2s; border-bottom: 1px solid var(--border);
+    text-decoration: none;
+}
+.avatar-link:last-child { border-bottom: none; }
+.avatar-link:hover { background: var(--deep); color: var(--teal); }
+.avatar-link i { width: 16px; color: var(--teal); font-size: .8rem; }
+
+/* Form cards */
+.form-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border-h);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+}
+.form-card-header {
+    padding: 1.4rem 2rem;
+    background: linear-gradient(135deg, var(--deep), var(--surface-3));
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: .75rem;
+}
+.form-card-header .card-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--teal-pale); border: 1px solid rgba(26,58,143,.15);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--teal); font-size: .85rem; flex-shrink: 0;
+}
+.form-card-header h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; font-weight: 500; color: var(--text);
+}
+.form-card-body { padding: 2rem; }
+
+/* Fields */
+.fgroup { margin-bottom: 1.4rem; }
+.fgroup:last-child { margin-bottom: 0; }
+.flabel {
+    display: flex; align-items: center; gap: .4rem;
+    font-size: .73rem; font-weight: 600; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--text-m); margin-bottom: .55rem;
+}
+.flabel i { color: var(--teal); font-size: .75rem; }
+
+.fgroup input,
+.fgroup textarea {
+    width: 100%; padding: .85rem 1.1rem;
+    background: var(--surface-3); border: 1.5px solid var(--border);
+    border-radius: 8px; color: var(--text);
+    font-family: 'Karla', sans-serif; font-size: .95rem;
+    transition: border-color .25s, box-shadow .25s; outline: none; display: block;
+}
+.fgroup input:focus, .fgroup textarea:focus {
+    border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-pale);
+}
+.fgroup input::placeholder, .fgroup textarea::placeholder { color: var(--text-s); }
+.fgroup textarea { resize: vertical; min-height: 110px; }
+
+/* URL field with preview button */
+.picture-field { position: relative; }
+.picture-field input { padding-right: 3rem; }
+.picture-preview-btn {
+    position: absolute; right: .6rem; top: 50%; transform: translateY(-50%);
+    width: 28px; height: 28px; border-radius: 6px;
+    background: var(--teal-pale); border: 1px solid rgba(26,58,143,.2);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--teal); font-size: .7rem; cursor: pointer;
+    transition: all .2s;
+}
+.picture-preview-btn:hover { background: var(--teal); color: #fff; }
+
+.field-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+/* Save card */
+.save-card {
+    background: var(--teal); border-radius: var(--r-lg);
+    overflow: hidden; position: relative;
+}
+.save-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: url('/images/zalij.jpg') center/400px;
+    opacity: .08; pointer-events: none;
+}
+.save-card-body { padding: 2rem; position: relative; z-index: 1; text-align: center; }
+.save-card-body h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; font-weight: 500; color: #fff; margin-bottom: .5rem;
+}
+.save-card-body p { color: rgba(255,255,255,.6); font-size: .86rem; margin-bottom: 1.5rem; line-height: 1.7; }
+.save-card-body .btn-gold { width: 100%; justify-content: center; padding: 1rem; }
+
+@media (max-width: 860px) {
+    .profile-grid { grid-template-columns: 1fr; }
+    .avatar-card { position: static; }
+}
+@media (max-width: 600px) {
+    .field-row-2 { grid-template-columns: 1fr; }
+}
+</style>
 {% endblock %}
 
 {% block body %}
+<div class="profile-page">
+    <div class="container">
 
-	<div class="container">
-		<h1 class="my-5">Modification du profil
-		</h1>
+        <nav class="breadcrumb">
+            <a href="{{ path('homepage') }}">Accueil</a>
+            <i class="fa fa-chevron-right"></i>
+            <a href="{{ path('account_index') }}">Mon compte</a>
+            <i class="fa fa-chevron-right"></i>
+            <span>Modifier le profil</span>
+        </nav>
 
-		{{ form_start(form) }}
-			     <div class="row">
-						    <div class="col">
-								  <div class="alert alert-light">
-										<h2 class="alert-heading">
-											Information générales
-										</h2>
-									    <hr>
-										{{ form_row(form.firstName) }}
-										{{ form_row(form.lastName) }}
-										{{ form_row(form.email) }}
-										{{ form_row(form.picture) }}
-									</div>
-							</div>
-							<div class="col">
-								   <div class="alert alert-light">
-									<h2 class="alert-heading">
-										Détails
-									</h2>
-									<hr>
-										{{ form_row(form.introduction ) }}
-										{{ form_row(form.description) }}
-										<hr>
-											<p>
-												Si vous avez terminé vos modification, vous pouvez les sauvegarder
-											</p>
-											<button type="submit" class="btn btn-primary">
-												<i class="fas fa-check"></i>
-												Enregistrer les modification
-											</button>
-								</div>
+        <div class="profile-header">
+            <div class="section-label">Profil</div>
+            <h1>Modifier mon profil</h1>
+            <p>Ces informations sont visibles par les autres membres de la plateforme.</p>
+        </div>
+
+        {{ form_start(form) }}
+
+        <div class="profile-grid">
+
+            <!-- ══ SIDEBAR — Avatar ══ -->
+            <div>
+                <div class="avatar-card">
+                    <div class="avatar-card-top">
+                        <div class="avatar-preview-wrap">
+                            <img id="avatar-img"
+                                 src="{{ app.user.picture }}"
+                                 alt="{{ app.user.fullName }}"
+                                 class="avatar-preview"
+                                 onerror="this.src='https://ui-avatars.com/api/?name={{ app.user.fullName|url_encode }}&background=1A3A8F&color=fff&size=100'">
+                            <div class="avatar-verified"><i class="fa fa-check"></i></div>
+                        </div>
+                        <div class="user-name">{{ app.user.fullName }}</div>
+                        <div class="user-email">{{ app.user.email }}</div>
+                    </div>
+                    <div class="avatar-card-links">
+                        <a href="{{ path('account_index') }}" class="avatar-link">
+                            <i class="fa fa-user"></i> Mon compte
+                        </a>
+                        <a href="{{ path('account_bookings') }}" class="avatar-link">
+                            <i class="fa fa-calendar-alt"></i> Mes réservations
+                        </a>
+                        <a href="{{ path('account_password') }}" class="avatar-link">
+                            <i class="fa fa-lock"></i> Changer le mot de passe
+                        </a>
+                        <a href="{{ path('ads_create') }}" class="avatar-link">
+                            <i class="fa fa-plus"></i> Publier une annonce
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══ MAIN — Form ══ -->
+            <div>
+
+                <!-- Informations personnelles -->
+                <div class="form-card">
+                    <div class="form-card-header">
+                        <div class="card-icon"><i class="fa fa-user"></i></div>
+                        <h3>Informations personnelles</h3>
+                    </div>
+                    <div class="form-card-body">
+
+                        <div class="field-row-2">
+                            <div class="fgroup">
+                                <label class="flabel" for="{{ form.firstName.vars.id }}">
+                                    <i class="fa fa-id-badge"></i> Prénom
+                                </label>
+                                {{ form_widget(form.firstName, {'attr': {'placeholder': 'Votre prénom'}}) }}
+                                {{ form_errors(form.firstName) }}
                             </div>
-                 </div>
-            
-		{{ form_end(form) }}
-	</div>
+                            <div class="fgroup">
+                                <label class="flabel" for="{{ form.lastName.vars.id }}">
+                                    <i class="fa fa-id-badge"></i> Nom
+                                </label>
+                                {{ form_widget(form.lastName, {'attr': {'placeholder': 'Votre nom'}}) }}
+                                {{ form_errors(form.lastName) }}
+                            </div>
+                        </div>
+
+                        <div class="fgroup">
+                            <label class="flabel" for="{{ form.email.vars.id }}">
+                                <i class="fa fa-envelope"></i> Adresse e-mail
+                            </label>
+                            {{ form_widget(form.email, {'attr': {'placeholder': 'votre@email.com'}}) }}
+                            {{ form_errors(form.email) }}
+                        </div>
+
+                        <div class="fgroup">
+                            <label class="flabel" for="{{ form.picture.vars.id }}">
+                                <i class="fa fa-image"></i> Photo de profil (URL)
+                            </label>
+                            <div class="picture-field">
+                                {{ form_widget(form.picture, {'attr': {
+                                    'placeholder': 'https://…',
+                                    'id': 'picture-url'
+                                }}) }}
+                                <button type="button" class="picture-preview-btn" onclick="previewAvatar()" title="Prévisualiser">
+                                    <i class="fa fa-eye"></i>
+                                </button>
+                            </div>
+                            {{ form_errors(form.picture) }}
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Présentation -->
+                <div class="form-card">
+                    <div class="form-card-header">
+                        <div class="card-icon"><i class="fa fa-align-left"></i></div>
+                        <h3>À propos de vous</h3>
+                    </div>
+                    <div class="form-card-body">
+
+                        <div class="fgroup">
+                            <label class="flabel" for="{{ form.introduction.vars.id }}">
+                                <i class="fa fa-quote-left"></i> Introduction courte
+                            </label>
+                            {{ form_widget(form.introduction, {'attr': {
+                                'placeholder': 'Une courte phrase qui vous décrit en tant qu\'hôte…'
+                            }}) }}
+                            {{ form_errors(form.introduction) }}
+                        </div>
+
+                        <div class="fgroup">
+                            <label class="flabel" for="{{ form.description.vars.id }}">
+                                <i class="fa fa-file-alt"></i> Description complète
+                            </label>
+                            {{ form_widget(form.description, {'attr': {
+                                'placeholder': 'Parlez de vous, de votre style d\'accueil, de vos passions…',
+                                'rows': '5'
+                            }}) }}
+                            {{ form_errors(form.description) }}
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Save -->
+                <div class="save-card">
+                    <div class="save-card-body">
+                        <h3>Sauvegarder</h3>
+                        <p>Vos modifications seront visibles par tous les voyageurs.</p>
+                        <button type="submit" class="btn btn-gold">
+                            <i class="fa fa-save"></i> Enregistrer les modifications
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        {{ form_end(form) }}
+
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+function previewAvatar() {
+    const url = document.getElementById('picture-url').value.trim();
+    if (!url) return;
+    const img = document.getElementById('avatar-img');
+    img.src = url;
+    img.onerror = function () {
+        this.src = 'https://ui-avatars.com/api/?name={{ app.user.fullName|url_encode }}&background=1A3A8F&color=fff&size=100';
+    };
+}
+
+/* Live preview on Enter or focus-out */
+document.getElementById('picture-url').addEventListener('change', previewAvatar);
+</script>
 {% endblock %}

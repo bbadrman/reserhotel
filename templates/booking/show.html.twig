@@ -1,182 +1,702 @@
 {% extends 'base.html.twig' %}
+{% block title %}Réservation #{{ booking.id }} — {{ booking.ad.title }}{% endblock %}
 
-{% block title %}
-    Réservation (n°
-    {{ booking.id }}
-    )
-    
-    
+{% block stylesheets %}
+{{ parent() }}
+<style>
+/* ══════════════════════════════════════════
+   BOOKING SHOW PAGE
+══════════════════════════════════════════ */
+
+/* ── PAGE SHELL ── */
+.bshow-page {
+    min-height: 100vh;
+    padding-bottom: 6rem;
+}
+
+/* ── HERO BAND ── */
+.bshow-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 5rem 0 4rem;
+    border-bottom: 1px solid var(--border);
+}
+.bshow-hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+        radial-gradient(ellipse 80% 60% at 60% -10%, rgba(200,146,58,.12), transparent),
+        radial-gradient(ellipse 40% 80% at 100% 50%, rgba(200,146,58,.06), transparent);
+    pointer-events: none;
+}
+.hero-grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+        linear-gradient(rgba(200,146,58,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(200,146,58,.04) 1px, transparent 1px);
+    background-size: 50px 50px;
+    mask-image: radial-gradient(ellipse 100% 100% at 50% 50%, black 40%, transparent 80%);
+    pointer-events: none;
+}
+
+.bshow-hero-inner {
+    position: relative; z-index: 1;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 2rem; flex-wrap: wrap;
+}
+
+.hero-left { flex: 1; min-width: 280px; }
+
+.booking-ref {
+    display: inline-flex; align-items: center; gap: .6rem;
+    font-size: .7rem; letter-spacing: .25em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1rem;
+}
+.booking-ref::before {
+    content: ''; width: 1.5rem; height: 1px; background: var(--gold);
+}
+.booking-id-display {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    font-weight: 300; line-height: 1;
+    color: var(--text);
+    margin-bottom: .75rem;
+    letter-spacing: -.02em;
+}
+.booking-id-display sup {
+    font-size: .3em; color: var(--gold);
+    vertical-align: super; letter-spacing: .1em;
+    font-family: 'Outfit', sans-serif;
+}
+.hero-subtitle {
+    font-size: .95rem; color: var(--text-m);
+}
+.hero-subtitle a { color: var(--gold-l); text-decoration: none; }
+.hero-subtitle a:hover { text-decoration: underline; }
+
+/* ── STATUS BADGE ── */
+.booking-status {
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding: .5rem 1.2rem; border-radius: 99px;
+    font-size: .75rem; font-weight: 500; letter-spacing: .05em;
+    text-transform: uppercase;
+}
+.booking-status.confirmed {
+    background: rgba(200,146,58,.12);
+    border: 1px solid rgba(200,146,58,.35);
+    color: var(--gold-l);
+}
+.booking-status.upcoming {
+    background: rgba(59,130,246,.1);
+    border: 1px solid rgba(59,130,246,.3);
+    color: #7fb3f5;
+}
+.booking-status.past {
+    background: rgba(148,163,184,.08);
+    border: 1px solid rgba(148,163,184,.2);
+    color: var(--text-m);
+}
+.booking-status .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: currentColor; animation: pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .5; transform: scale(.7); }
+}
+
+/* ── SUCCESS BANNER ── */
+.success-banner {
+    background: linear-gradient(135deg, rgba(200,146,58,.1), rgba(200,146,58,.04));
+    border: 1px solid rgba(200,146,58,.3);
+    border-radius: var(--r-lg);
+    padding: 1.5rem 2rem;
+    margin-bottom: 3rem;
+    display: flex; gap: 1.25rem; align-items: flex-start;
+    position: relative; overflow: hidden;
+}
+.success-banner::before {
+    content: '';
+    position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+    background: linear-gradient(180deg, var(--gold), var(--gold-l));
+    border-radius: 4px 0 0 4px;
+}
+.success-banner .icon {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(200,146,58,.15); border: 1px solid rgba(200,146,58,.3);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--gold); font-size: .9rem; flex-shrink: 0;
+}
+.success-banner .text strong { color: var(--text); display: block; font-size: 1rem; margin-bottom: .25rem; }
+.success-banner .text p { color: var(--text-m); font-size: .88rem; margin: 0; line-height: 1.6; }
+.success-banner .text a { color: var(--gold-l); }
+
+/* ── MAIN LAYOUT ── */
+.bshow-layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 2.5rem;
+    align-items: start;
+    padding-top: 3rem;
+}
+
+/* ── TIMELINE CARD ── */
+.timeline-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border-h);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    margin-bottom: 2rem;
+}
+.timeline-card-header {
+    padding: 1.5rem 2rem;
+    background: linear-gradient(135deg, var(--surface-3), var(--surface-2));
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+}
+.timeline-card-header .card-title {
+    font-size: .7rem; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--gold); display: flex; align-items: center; gap: .5rem;
+}
+.timeline-body { padding: 2rem; }
+
+/* DATE TIMELINE */
+.date-timeline {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1rem; align-items: center;
+    margin-bottom: 2rem;
+}
+.date-node { text-align: center; }
+.date-node .dn-label {
+    font-size: .65rem; letter-spacing: .15em; text-transform: uppercase;
+    color: var(--text-s); margin-bottom: .5rem;
+    display: flex; align-items: center; justify-content: center; gap: .4rem;
+}
+.date-node .dn-label i { color: var(--gold); }
+.date-node .dn-day {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.8rem; font-weight: 300; line-height: 1;
+    color: var(--text);
+}
+.date-node .dn-rest {
+    font-size: .8rem; color: var(--text-m); margin-top: .2rem;
+}
+
+.timeline-connector {
+    display: flex; flex-direction: column; align-items: center; gap: .4rem;
+}
+.tc-line {
+    height: 1px; width: 100%;
+    background: linear-gradient(90deg, transparent, var(--border-h), var(--gold), var(--border-h), transparent);
+}
+.tc-badge {
+    white-space: nowrap;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem; font-weight: 500;
+    color: var(--gold-l);
+    padding: .2rem .6rem;
+    border: 1px solid rgba(200,146,58,.25);
+    border-radius: 99px;
+    background: rgba(200,146,58,.07);
+    text-align: center;
+}
+.tc-badge small { font-size: .6em; color: var(--text-m); font-family: 'Outfit', sans-serif; display: block; }
+
+/* STATS ROW */
+.booking-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1px; background: var(--border);
+    border-radius: var(--r); overflow: hidden;
+    border: 1px solid var(--border);
+}
+.b-stat {
+    background: var(--surface-3);
+    padding: 1.2rem; text-align: center;
+}
+.b-stat .bs-val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem; color: var(--gold-l); line-height: 1;
+    margin-bottom: .25rem;
+}
+.b-stat .bs-lbl {
+    font-size: .7rem; color: var(--text-s); text-transform: uppercase;
+    letter-spacing: .1em;
+}
+
+/* COMMENT FIELD */
+.booking-comment-field {
+    margin-top: 1.5rem; padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+}
+.booking-comment-field .field-label {
+    font-size: .7rem; letter-spacing: .15em; text-transform: uppercase;
+    color: var(--text-s); margin-bottom: .5rem;
+}
+.booking-comment-text {
+    font-size: .9rem; color: var(--text-m); font-style: italic;
+    line-height: 1.7;
+    padding: 1rem 1.2rem;
+    background: var(--surface-3); border-radius: var(--r);
+    border-left: 2px solid rgba(200,146,58,.3);
+}
+.booking-comment-none {
+    font-size: .85rem; color: var(--text-s); font-style: italic;
+}
+
+/* ── REVIEW CARD ── */
+.review-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border-h);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+}
+.review-card-header {
+    padding: 1.5rem 2rem;
+    background: linear-gradient(135deg, var(--surface-3), var(--surface-2));
+    border-bottom: 1px solid var(--border);
+}
+.review-card-header .card-title {
+    font-size: .7rem; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--gold);
+}
+.review-card-header h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem; font-weight: 300; margin: .3rem 0 0;
+}
+.review-card-body { padding: 2rem; }
+
+/* Locked state */
+.review-locked {
+    text-align: center; padding: 1rem 0;
+}
+.review-locked .lock-icon {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--surface-3); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1rem; color: var(--text-s); font-size: 1.1rem;
+}
+.review-locked p { font-size: .88rem; color: var(--text-m); line-height: 1.7; }
+.review-locked .unlock-date { color: var(--gold-l); font-weight: 500; }
+
+/* Existing comment */
+.existing-comment {
+    background: var(--surface-3); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+.existing-comment blockquote {
+    font-size: .95rem; color: var(--text-m);
+    font-style: italic; line-height: 1.8;
+    margin: 0 0 1rem; padding: 0;
+    border: none;
+}
+.star-rating { display: flex; gap: .2rem; }
+.star-rating i { color: var(--gold); font-size: .9rem; }
+.star-rating i.far { color: var(--border-h); }
+
+/* Review form */
+.review-form .form-group { margin-bottom: 1.25rem; }
+.review-form .form-label {
+    font-size: .75rem; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--text-m); margin-bottom: .5rem; display: block;
+}
+.review-form .form-control {
+    width: 100%; background: var(--surface-3);
+    border: 1px solid var(--border); border-radius: var(--r);
+    color: var(--text); padding: .7rem 1rem; font-size: .9rem;
+    font-family: 'Outfit', sans-serif;
+    transition: border-color .2s, box-shadow .2s;
+    resize: vertical;
+}
+.review-form .form-control:focus {
+    outline: none; border-color: rgba(200,146,58,.5);
+    box-shadow: 0 0 0 3px rgba(200,146,58,.08);
+}
+/* Star widget */
+.star-input-wrap { display: flex; gap: .4rem; flex-direction: row-reverse; justify-content: flex-end; }
+.star-input-wrap input { display: none; }
+.star-input-wrap label { cursor: pointer; color: var(--border-h); font-size: 1.4rem; transition: color .15s; }
+.star-input-wrap label:hover,
+.star-input-wrap label:hover ~ label,
+.star-input-wrap input:checked ~ label { color: var(--gold); }
+
+/* ── SIDEBAR ── */
+.bshow-sidebar { display: flex; flex-direction: column; gap: 1.5rem; }
+
+/* Property card */
+.prop-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border-h);
+    border-radius: var(--r-lg); overflow: hidden;
+    box-shadow: var(--shadow-lg);
+}
+.prop-card-img {
+    width: 100%; height: 200px; object-fit: cover; display: block;
+}
+.prop-card-body { padding: 1.5rem; }
+.prop-card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem; font-weight: 300; line-height: 1.3;
+    margin-bottom: 1rem;
+}
+.prop-card-title a { color: var(--text); text-decoration: none; }
+.prop-card-title a:hover { color: var(--gold-l); }
+.prop-card-desc {
+    font-size: .83rem; color: var(--text-m); line-height: 1.7;
+    display: -webkit-box; -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical; overflow: hidden;
+    margin-bottom: 1.25rem;
+}
+.prop-action {
+    display: flex; align-items: center; gap: .5rem;
+    font-size: .8rem; color: var(--gold); text-decoration: none;
+    font-weight: 500; letter-spacing: .05em;
+    transition: gap .2s;
+}
+.prop-action:hover { gap: .75rem; }
+
+/* Host card */
+.host-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg); overflow: hidden;
+}
+.host-card-header {
+    padding: 1.5rem;
+    background: linear-gradient(135deg, var(--surface-3), var(--surface-2));
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+}
+.host-avatar-wrap { position: relative; display: inline-block; margin-bottom: .75rem; }
+.host-avatar {
+    width: 72px; height: 72px; border-radius: 50%; object-fit: cover;
+    border: 2px solid var(--border-h);
+    box-shadow: 0 0 30px rgba(200,146,58,.2);
+}
+.host-badge {
+    position: absolute; bottom: 2px; right: 2px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--gold-l));
+    display: flex; align-items: center; justify-content: center;
+    font-size: .55rem; color: var(--void);
+    border: 2px solid var(--surface-2);
+}
+.host-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem; font-weight: 300;
+}
+.host-card-body { padding: 1.25rem 1.5rem; }
+.host-stat {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: .55rem 0; font-size: .83rem; color: var(--text-m);
+    border-bottom: 1px solid var(--border);
+}
+.host-stat:last-child { border: none; }
+.host-stat i { color: var(--gold); width: 14px; }
+.host-stat .val { color: var(--text); font-weight: 500; }
+.host-card-footer { padding: 1.25rem 1.5rem; border-top: 1px solid var(--border); }
+
+/* ── BACK NAV ── */
+.back-nav {
+    display: flex; align-items: center; gap: 2rem;
+    padding-top: 3rem; padding-bottom: 1rem;
+    border-top: 1px solid var(--border);
+    margin-top: 1rem;
+}
+.back-nav a { font-size: .83rem; color: var(--text-m); text-decoration: none; transition: color .2s; }
+.back-nav a:hover { color: var(--gold-l); }
+.back-nav i { margin-right: .35rem; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 960px) {
+    .bshow-layout { grid-template-columns: 1fr; }
+    .bshow-sidebar { order: -1; }
+    .prop-card-img { height: 160px; }
+}
+@media (max-width: 600px) {
+    .booking-stats { grid-template-columns: repeat(2, 1fr); }
+    .booking-stats .b-stat:last-child { grid-column: span 2; }
+    .date-timeline { grid-template-columns: 1fr; gap: .5rem; }
+    .timeline-connector { flex-direction: row; }
+    .tc-line { width: 40px; height: 1px; }
+}
+</style>
 {% endblock %}
 
 {% block body %}
-    {% set 	ad = booking.ad %}
-    {% set author = ad.author %}
+{% set ad = booking.ad %}
+{% set author = ad.author %}
+{% set now = date() %}
+{% set isUpcoming = now < date(booking.startDate) %}
+{% set isPast = now > date(booking.endDate) %}
+{% set isOngoing = not isUpcoming and not isPast %}
 
-    <div class="container">
-        <h1 class="my-5">
-            Votre réservation (n°
-            {{ booking.id }}
-            )
-        </h1>
+<div class="bshow-page">
 
-{% if app.request.query.get('withAlert') %}
-    <div class="alert alert-success">
-        <h4 class="alert-heading">
-            Bravo !
-        </h4>
-        <p>
-            Votre réservation auprés de
-            					
-            <strong>
-                  <a href="{{ path("user_show", {'slug': author.slug}) }}">
-    
-                    {{ author.fullName }}
-                </a>
-            </strong>
-            pour l'annonce
-            					
-            <strong>
-<a href="{{ path("ads_show", {'slug': ad.slug}) }}">
-    
-                    {{ ad.title }}
-                </a>
-            </strong>
-            a bien été prise en compte
-            				
-        </p>
+    <!-- ══ HERO ══ -->
+    <div class="bshow-hero">
+        <div class="hero-grid-bg"></div>
+        <div class="container">
+            <div class="bshow-hero-inner">
+                <div class="hero-left">
+                    <div class="booking-ref">Confirmation de réservation</div>
+                    <div class="booking-id-display">
+                        <sup>#</sup>{{ booking.id }}
+                    </div>
+                    <p class="hero-subtitle">
+                        <a href="{{ path('ads_show', {'slug': ad.slug}) }}">{{ ad.title }}</a>
+                        &nbsp;·&nbsp; Réservé le {{ booking.createdAt|date('d/m/Y') }}
+                    </p>
+                </div>
+                <div style="padding-top:.5rem">
+                    {% if isUpcoming %}
+                        <div class="booking-status upcoming">
+                            <span class="dot"></span> À venir
+                        </div>
+                    {% elseif isOngoing %}
+                        <div class="booking-status confirmed">
+                            <span class="dot"></span> En cours
+                        </div>
+                    {% else %}
+                        <div class="booking-status past">
+                            <i class="fa fa-check-circle" style="font-size:.8rem"></i> Terminé
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
     </div>
 
-{% endif %}
+    <div class="container">
 
+        <!-- ══ SUCCESS BANNER ══ -->
+        {% if app.request.query.get('withAlert') %}
+        <div style="padding-top:2.5rem">
+            <div class="success-banner">
+                <div class="icon"><i class="fa fa-check"></i></div>
+                <div class="text">
+                    <strong>Réservation confirmée !</strong>
+                    <p>
+                        Votre séjour chez
+                        <a href="{{ path('user_show', {'slug': author.slug}) }}">{{ author.fullName }}</a>
+                        pour l'annonce
+                        <a href="{{ path('ads_show', {'slug': ad.slug}) }}">{{ ad.title }}</a>
+                        a bien été enregistré. Vous recevrez les détails d'accès avant votre arrivée.
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
 
-        <div class="row">
-            <div class="col">
-                <div class="alert alert-light">
-                    <h2>
-                        Détails
-                    </h2>
-                    <dl class="row">
-                        <dt class="col-md-8">
-                            Numéro
-                        </dt>
-                        <dd class="col-md-4">
-                            {{ booking.id }}
-                        </dd>
-                        <dt class="col-md-8">
-                            Date d'arrivée
-                        </dt>
-                        <dd class="col-md-4">
-                            {{ booking.startDate | date('d/m/Y') }}
-                        </dd>
-                        <dt class="col-md-8">
-                            Date de départ
-                        </dt>
-                        <dd class="col-md-4">
-                            {{ booking.endDate | date('d/m/Y') }}
-                        </dd>
-                        <dt class="col-md-8">
-                            Nombre de nuits
-                        </dt>
-                        <dd class="col-md-4">
-                            {{ booking.duration }}
-                        </dd>
-                        <dt class="col-md-8">
-                            Montant total
-                        </dt>
-                        <dd class="col-md-4">
-                            {{ booking.amount | number_format(2, ',', '') }}
-                            Dhs
-                        </dd>
-                        <dt class="col-md-8">
-                            Commentaire
-                        </dt>
-                        <dd class="col-md-4">
-                            {{ booking.comment | default('Aucun commentaire') }}
-                        </dd>
-                    </dl>
-                    <hr>
-                        <h2 class="alert-heading">
-                            Votre hote
-                        </h2>
-                        <div class="row">
-                            <div class="col-3">
-                                <img src="{{ author.picture }}" class="avatar avatar-medium" alt="Avatar de {{ author.fullName }}">
-							</div>
+        <!-- ══ MAIN LAYOUT ══ -->
+        <div class="bshow-layout">
 
-                            <div class="col-9">
-                                    <h4>
-                                        <a href="{{ path('user_show', {'slug': author.slug}) }}">
-                                            {{ author.fullName }}
-                                        </a>
+            <!-- LEFT COLUMN -->
+            <div>
 
-                                    </h4>
-									<span class="btn btn-primary">
-										{{author.ads|length}} annonces
-									</span>
+                <!-- TIMELINE CARD -->
+                <div class="timeline-card">
+                    <div class="timeline-card-header">
+                        <span class="card-title"><i class="fa fa-calendar-alt"></i> Détails du séjour</span>
+                    </div>
+                    <div class="timeline-body">
+
+                        <!-- Dates -->
+                        <div class="date-timeline">
+                            <div class="date-node">
+                                <div class="dn-label"><i class="fa fa-plane-arrival"></i> Arrivée</div>
+                                <div class="dn-day">{{ booking.startDate|date('d') }}</div>
+                                <div class="dn-rest">{{ booking.startDate|date('F Y') }}</div>
                             </div>
 
+                            <div class="timeline-connector">
+                                <div class="tc-line"></div>
+                                <div class="tc-badge">
+                                    {{ booking.duration }}
+                                    <small>nuit{% if booking.duration > 1 %}s{% endif %}</small>
+                                </div>
+                                <div class="tc-line"></div>
                             </div>
 
-								{{ author.description | raw  }}
-								<a href="{{ path('user_show', {'slug': author.slug}) }}" class="btn btn-primary">
-								Plus d'infos sur {{author.firstName}}
-								</a>
+                            <div class="date-node">
+                                <div class="dn-label"><i class="fa fa-plane-departure"></i> Départ</div>
+                                <div class="dn-day">{{ booking.endDate|date('d') }}</div>
+                                <div class="dn-rest">{{ booking.endDate|date('F Y') }}</div>
                             </div>
-                                    <div class="alert alert-light" id="comment">
-                                        <h2 class="alert-heading">
-                                            Votre avis compte !
-                                        </h2>
-                                        {% if date() > date(booking.endDate) %}
-                                            {% set comment = booking.ad.commentFromAuthor(app.user) %}
-                                            {% if comment is not null %}
-                                                <blockquote>
-                                                    {{ comment.content }}
-                                                </blockquote>
-                                                <strong>
-                                                    Note :
-                                                </strong>
-                                        {% include "partiels/rating.html.twig" with {"rating": comment.rating} %}
+                        </div>
 
-                                        {% else %}
+                        <!-- Stats -->
+                        <div class="booking-stats">
+                            <div class="b-stat">
+                                <div class="bs-val">{{ booking.id }}</div>
+                                <div class="bs-lbl">Numéro</div>
+                            </div>
+                            <div class="b-stat">
+                                <div class="bs-val">{{ booking.duration }}</div>
+                                <div class="bs-lbl">Nuit{% if booking.duration > 1 %}s{% endif %}</div>
+                            </div>
+                            <div class="b-stat">
+                                <div class="bs-val">{{ booking.amount|number_format(0,',',' ') }}</div>
+                                <div class="bs-lbl">Dhs total</div>
+                            </div>
+                        </div>
 
-
-                                                {{ form_start(form) }}
-                                                {{ form_widget(form) }}
-
-                                                <button type="submit" class="btn btn-success">
-                                                    Confirmer !
-                                                </button>
-
-                                                {{ form_end(form) }}
-                                        {% endif %}
-
-                                        {% else %}
-                                            <p>
-                                                Vous ne pourrez pas noter cette annonce tant que votre voyage ne sera pas complet !
-                                            </p>
-                                        {% endif %}
-                                    </div>
+                        <!-- Comment -->
+                        {% if booking.comment %}
+                        <div class="booking-comment-field">
+                            <div class="field-label"><i class="fa fa-comment" style="color:var(--gold);margin-right:.3rem"></i> Votre message</div>
+                            <div class="booking-comment-text">{{ booking.comment }}</div>
+                        </div>
+                        {% endif %}
 
                     </div>
-				<div class="col">
-				<div class="alert alert-light">
-			<h2 class="alert-heading">Votre hébergement</h2>
-			<h4>
-				<a href="{{ path('ads_show', {'slug': ad.slug}) }}" >
-					{{ ad.title }}
-				</a>
+                </div>
 
-			</h4>
-			<img src="{{ad.coverImage}}" alt="Image de {{ad.title}}" class="img-fluid">
-			
-		{{ad.content | raw}}
+                <!-- REVIEW CARD -->
+                <div class="review-card">
+                    <div class="review-card-header">
+                        <div class="card-title"><i class="fa fa-star"></i> Avis</div>
+                        <h3>Votre expérience</h3>
+                    </div>
+                    <div class="review-card-body">
+                        {% if isPast and app.user %}
+                            {% set existingComment = booking.ad.commentFromAuthor(app.user) %}
+                            {% if existingComment is not null %}
+                                <div class="existing-comment">
+                                    <blockquote>"{{ existingComment.content }}"</blockquote>
+                                    <div class="star-rating">
+                                        {% for i in 1..5 %}
+                                            {% if i <= existingComment.rating %}
+                                                <i class="fas fa-star"></i>
+                                            {% else %}
+                                                <i class="far fa-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <p style="font-size:.83rem;color:var(--text-s)">
+                                    <i class="fa fa-check-circle" style="color:var(--gold);margin-right:.3rem"></i>
+                                    Merci pour votre avis !
+                                </p>
+                            {% else %}
+                                <p style="font-size:.88rem;color:var(--text-m);margin-bottom:1.5rem;line-height:1.7">
+                                    Votre séjour est terminé — partagez votre expérience pour aider les futurs voyageurs.
+                                </p>
+                                <div class="review-form">
+                                    {{ form_start(form) }}
+                                    <div class="form-group">
+                                        <label class="form-label">Note globale</label>
+                                        <div class="star-input-wrap" id="star-wrap">
+                                            {% for i in 5..1 %}
+                                                {% set fid = 'rating_' ~ i %}
+                                                <input type="radio" name="comment[rating]" id="{{ fid }}" value="{{ i }}">
+                                                <label for="{{ fid }}" title="{{ i }} étoile{% if i > 1 %}s{% endif %}">
+                                                    <i class="fa fa-star"></i>
+                                                </label>
+                                            {% endfor %}
+                                        </div>
+                                        {{ form_errors(form.rating) }}
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Votre commentaire</label>
+                                        {{ form_widget(form.content, {
+                                            'attr': {
+                                                'class': 'form-control',
+                                                'placeholder': 'Décrivez votre expérience : accueil, propreté, emplacement…',
+                                                'rows': 4
+                                            }
+                                        }) }}
+                                        {{ form_errors(form.content) }}
+                                    </div>
+                                    <button type="submit" class="btn btn-gold" style="width:100%;justify-content:center">
+                                        <i class="fa fa-paper-plane"></i> Publier mon avis
+                                    </button>
+                                    {{ form_end(form) }}
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            <div class="review-locked">
+                                <div class="lock-icon"><i class="fa fa-lock"></i></div>
+                                <p>
+                                    Vous pourrez laisser un avis à partir du
+                                    <span class="unlock-date">{{ booking.endDate|date('d/m/Y') }}</span>,
+                                    une fois votre séjour terminé.
+                                </p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
 
-<a href="{{ path('ads_show', {'slug': ad.slug}) }}" class="btn btn-primary">Plus d'informations</a>
+                <!-- BACK NAV -->
+                <div class="back-nav">
+                    <a href="{{ path('account_bookings') }}"><i class="fa fa-arrow-left"></i> Mes réservations</a>
+                    <a href="{{ path('ads_show', {'slug': ad.slug}) }}"><i class="fa fa-home"></i> L'annonce</a>
+                    <a href="{{ path('ads_index') }}"><i class="fa fa-search"></i> Toutes les annonces</a>
+                </div>
 
-		</div>
+            </div>
 
+            <!-- SIDEBAR -->
+            <div class="bshow-sidebar">
+
+                <!-- Property card -->
+                <div class="prop-card">
+                    <img src="{{ ad.coverImage }}" alt="{{ ad.title }}" class="prop-card-img">
+                    <div class="prop-card-body">
+                        <div class="section-label" style="margin-bottom:.5rem">Votre hébergement</div>
+                        <h3 class="prop-card-title">
+                            <a href="{{ path('ads_show', {'slug': ad.slug}) }}">{{ ad.title }}</a>
+                        </h3>
+                        <div class="prop-card-desc">{{ ad.content|striptags }}</div>
+                        <a href="{{ path('ads_show', {'slug': ad.slug}) }}" class="prop-action">
+                            Voir l'annonce <i class="fa fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Host card -->
+                <div class="host-card">
+                    <div class="host-card-header">
+                        <div class="host-avatar-wrap">
+                            <img src="{{ author.picture }}" alt="{{ author.fullName }}" class="host-avatar">
+                            <div class="host-badge"><i class="fa fa-check"></i></div>
+                        </div>
+                        <div class="section-label" style="margin-bottom:.3rem">Votre hôte</div>
+                        <div class="host-name">{{ author.fullName }}</div>
+                    </div>
+                    <div class="host-card-body">
+                        <div class="host-stat">
+                            <span><i class="fa fa-home"></i> Annonces</span>
+                            <span class="val">{{ author.ads|length }}</span>
+                        </div>
+                        <div class="host-stat">
+                            <span><i class="fa fa-shield-alt"></i> Statut</span>
+                            <span class="val" style="color:var(--gold-l)">Vérifié</span>
+                        </div>
+                    </div>
+                    <div class="host-card-footer">
+                        <a href="{{ path('user_show', {'slug': author.slug}) }}" class="btn btn-ghost btn-sm" style="width:100%;justify-content:center">
+                            <i class="fa fa-user"></i> Voir le profil
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
 </div>
-</div>
-</div>
-                {% endblock %} 
-                
+{% endblock %}
+
+{% block javascripts %}
+<script>
+/* star rating widget — highlight on hover via CSS, persist on click */
+document.querySelectorAll('.star-input-wrap input[type=radio]').forEach(function(inp) {
+    inp.addEventListener('change', function() {
+        var wrap = this.closest('.star-input-wrap');
+        wrap.dataset.selected = this.value;
+    });
+});
+</script>
+{% endblock %}

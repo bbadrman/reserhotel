@@ -1,82 +1,79 @@
 <style>
 #main-nav {
     position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
-    padding: 1.4rem 0;
-    transition: all .4s cubic-bezier(.25,.8,.25,1);
+    padding: 1.2rem 0;
+    transition: all .35s cubic-bezier(.25,.8,.25,1);
 }
 #main-nav.nav-scrolled {
-    background: rgba(6,6,12,.85);
-    backdrop-filter: blur(24px) saturate(1.8);
-    -webkit-backdrop-filter: blur(24px) saturate(1.8);
+    background: rgba(244, 248, 255, 0.96);
+    backdrop-filter: blur(20px) saturate(1.6);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
     border-bottom: 1px solid var(--border);
-    padding: 1rem 0;
-    box-shadow: 0 4px 40px rgba(0,0,0,.5);
+    padding: .9rem 0;
+    box-shadow: 0 2px 20px rgba(26, 58, 143, 0.08);
 }
 .nav-inner {
     display: flex; align-items: center; justify-content: space-between;
     max-width: 1280px; margin: 0 auto; padding: 0 2rem;
 }
+
+/* Logo */
 .nav-logo {
-    display: flex; align-items: center; gap: .8rem;
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 1.6rem; font-weight: 400;
-    letter-spacing: .06em; color: var(--text);
-    transition: color .3s;
+    display: flex; align-items: center; gap: .75rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.55rem; font-weight: 600;
+    letter-spacing: -.01em; color: var(--text);
+    transition: color .25s; z-index: 1;
 }
-.nav-logo:hover { color: var(--gold-l); }
+.nav-logo:hover { color: var(--teal); }
 .nav-logo-icon {
     width: 36px; height: 36px;
-    background: linear-gradient(135deg, var(--gold), var(--gold-l));
-    border-radius: 8px;
+    background: url('/images/zalij.jpg') center/cover;
+    border-radius: 10px; overflow: hidden;
     display: flex; align-items: center; justify-content: center;
-    font-size: .85rem; color: var(--void); font-weight: 700;
+    font-family: 'Playfair Display', serif;
+    font-size: .95rem; color: #fff; font-weight: 700;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(26,58,143,.3);
+    text-shadow: 0 1px 4px rgba(0,0,0,.5);
 }
-.nav-links {
-    display: flex; align-items: center; gap: .25rem; list-style: none;
-}
+
+/* Desktop links */
+.nav-links { display: flex; align-items: center; gap: .15rem; list-style: none; }
 .nav-links a {
     display: flex; align-items: center; gap: .4rem;
-    padding: .55rem 1rem; border-radius: 6px;
-    font-size: .82rem; font-weight: 400; letter-spacing: .05em;
-    color: var(--text-m);
-    transition: all .25s;
-    position: relative;
+    padding: .5rem .9rem; border-radius: 8px;
+    font-size: .85rem; font-weight: 500;
+    color: var(--text-m); transition: all .2s;
 }
-.nav-links a::after {
-    content: ''; position: absolute; bottom: 4px; left: 50%; right: 50%;
-    height: 1px; background: var(--gold);
-    transition: left .3s, right .3s;
-}
-.nav-links a:hover { color: var(--text); }
-.nav-links a:hover::after { left: 1rem; right: 1rem; }
+.nav-links a:hover { color: var(--teal); background: var(--teal-pale); }
+.nav-links a i { font-size: .72rem; color: var(--teal); }
 
 .nav-actions { display: flex; align-items: center; gap: .75rem; }
 
+/* Avatar dropdown */
 .nav-avatar-btn {
-    display: flex; align-items: center; gap: .75rem;
-    padding: .4rem .4rem .4rem .9rem;
-    background: var(--surface-2); border: 1px solid var(--border);
+    display: flex; align-items: center; gap: .65rem;
+    padding: .35rem .55rem .35rem .9rem;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border-h);
     border-radius: 100px; cursor: pointer;
-    transition: all .3s; position: relative;
+    transition: all .25s; position: relative;
 }
-.nav-avatar-btn:hover { border-color: var(--gold); }
-.nav-avatar-btn .name {
-    font-size: .82rem; color: var(--text); letter-spacing: .02em;
-}
-.nav-avatar-btn img { width:32px; height:32px; border-radius:50%; object-fit:cover; }
+.nav-avatar-btn:hover { border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-pale); }
+.nav-avatar-btn .name { font-size: .83rem; color: var(--text); font-weight: 500; }
+.nav-avatar-btn img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border-h); }
 
 .nav-dropdown {
-    position: absolute; top: calc(100% + .75rem); right: 0;
+    position: absolute; top: calc(100% + .65rem); right: 0;
     min-width: 220px;
     background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: var(--r);
-    overflow: hidden;
+    border: 1px solid var(--border-h);
+    border-radius: var(--r); overflow: hidden;
     opacity: 0; pointer-events: none;
     transform: translateY(-8px) scale(.97);
-    transition: all .25s cubic-bezier(.25,.8,.25,1);
-    box-shadow: var(--shadow-lg);
-    z-index: 100;
+    transition: all .22s cubic-bezier(.25,.8,.25,1);
+    box-shadow: var(--shadow-lg); z-index: 100;
 }
 .nav-avatar-btn:hover .nav-dropdown,
 .nav-avatar-btn:focus-within .nav-dropdown {
@@ -84,34 +81,116 @@
 }
 .nav-dropdown a {
     display: flex; align-items: center; gap: .75rem;
-    padding: .8rem 1.2rem; font-size: .85rem; color: var(--text-m);
-    transition: all .2s; border-bottom: 1px solid var(--border);
+    padding: .75rem 1.2rem; font-size: .85rem;
+    color: var(--text-m); transition: all .18s;
+    border-bottom: 1px solid var(--border);
 }
 .nav-dropdown a:last-child { border-bottom: none; }
-.nav-dropdown a:hover { background: var(--surface-3); color: var(--text); }
-.nav-dropdown a i { width: 16px; color: var(--gold); font-size: .75rem; }
+.nav-dropdown a:hover { background: var(--deep); color: var(--teal); }
+.nav-dropdown a i { width: 16px; color: var(--teal); font-size: .75rem; }
 .nav-dropdown .divider { height: 1px; background: var(--border); }
+.nav-dropdown .logout-link { color: #dc2626 !important; }
+.nav-dropdown .logout-link:hover { background: rgba(220,38,38,.05) !important; color: #dc2626 !important; }
+.nav-dropdown .logout-link i { color: #dc2626 !important; }
+.nav-dropdown .admin-link { color: var(--gold) !important; }
+.nav-dropdown .admin-link i { color: var(--gold) !important; }
 
-/* Mobile */
-.nav-toggle { display: none; background: none; border: 1px solid var(--border); border-radius: 6px; padding: .4rem .6rem; color: var(--text); cursor: pointer; }
-@media(max-width:768px){
-    .nav-links,.nav-actions { display:none; }
-    .nav-toggle { display:block; }
+/* ── Mobile toggle ── */
+.nav-toggle {
+    display: none;
+    background: none;
+    border: 1.5px solid var(--border-h);
+    border-radius: 8px; padding: .45rem .65rem;
+    color: var(--text); cursor: pointer;
+    transition: all .2s; z-index: 1;
+    min-width: 44px; min-height: 44px;
+    align-items: center; justify-content: center;
+}
+.nav-toggle:hover { border-color: var(--teal); color: var(--teal); }
+.nav-toggle .icon-close { display: none; }
+.nav-toggle.open .icon-open  { display: none; }
+.nav-toggle.open .icon-close { display: inline; }
+
+/* ── Mobile menu panel ── */
+.nav-mobile-menu {
+    display: none;
+    position: fixed; top: 0; left: 0; right: 0;
+    background: rgba(244,248,255,.98);
+    backdrop-filter: blur(24px) saturate(1.8);
+    -webkit-backdrop-filter: blur(24px) saturate(1.8);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 8px 40px rgba(26,58,143,.1);
+    padding: 80px 1.5rem 1.5rem;
+    z-index: 999;
+    flex-direction: column; gap: .25rem;
+    animation: slideDown .25s cubic-bezier(.25,.8,.25,1) both;
+}
+.nav-mobile-menu.open { display: flex; }
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Mobile menu links */
+.nav-mobile-menu a,
+.nav-mobile-menu .mob-btn-row a {
+    display: flex; align-items: center; gap: .75rem;
+    padding: .85rem 1rem; border-radius: 10px;
+    font-size: .95rem; font-weight: 500; color: var(--text-m);
+    transition: all .2s; text-decoration: none;
+    min-height: 44px;
+}
+.nav-mobile-menu a:hover { background: var(--teal-pale); color: var(--teal); }
+.nav-mobile-menu a i { width: 18px; color: var(--teal); font-size: .85rem; }
+.nav-mobile-menu .mob-divider {
+    height: 1px; background: var(--border); margin: .5rem 0;
+}
+.nav-mobile-menu .mob-btn-row {
+    display: flex; gap: .75rem; margin-top: .5rem;
+}
+.nav-mobile-menu .mob-btn-row a {
+    flex: 1; justify-content: center; padding: .9rem 1rem;
+    border-radius: 10px; font-size: .85rem;
+}
+.nav-mobile-menu .logout-link { color: #dc2626 !important; }
+.nav-mobile-menu .logout-link i { color: #dc2626 !important; }
+.nav-mobile-menu .logout-link:hover { background: rgba(220,38,38,.06) !important; }
+.nav-mobile-menu .admin-link { color: var(--gold) !important; }
+.nav-mobile-menu .admin-link i { color: var(--gold) !important; }
+
+/* Overlay behind mobile menu */
+.nav-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(10,25,64,.25);
+    z-index: 998; backdrop-filter: blur(2px);
+}
+.nav-overlay.open { display: block; }
+
+@media (max-width: 768px) {
+    .nav-links, .nav-actions { display: none; }
+    .nav-toggle { display: flex; }
 }
 </style>
 
+<!-- Overlay -->
+<div class="nav-overlay" id="nav-overlay"></div>
+
 <nav id="main-nav">
     <div class="nav-inner">
+
         <a href="{{ path('homepage') }}" class="nav-logo">
             <span class="nav-logo-icon">S</span>
             Séjour
         </a>
 
+        <!-- Desktop links -->
         <ul class="nav-links">
-            <li><a href="{{ path('homepage') }}"><i class="fa fa-home" style="font-size:.7rem"></i> Accueil</a></li>
-            <li><a href="{{ path('ads_index') }}"><i class="fa fa-building" style="font-size:.7rem"></i> Annonces</a></li>
+            <li><a href="{{ path('homepage') }}"><i class="fa fa-home"></i> Accueil</a></li>
+            <li><a href="{{ path('ads_index') }}"><i class="fa fa-building"></i> Annonces</a></li>
         </ul>
 
+        <!-- Desktop actions -->
         <div class="nav-actions">
             {% if app.user %}
                 <a href="{{ path('ads_create') }}" class="btn btn-ghost btn-sm">
@@ -122,13 +201,13 @@
                     <img src="{{ app.user.picture }}" alt="{{ app.user.fullName }}">
                     <div class="nav-dropdown">
                         <a href="{{ path('account_index') }}"><i class="fa fa-user"></i> Mon compte</a>
-                        <a href="{{ path('account_bookings') }}"><i class="fa fa-calendar"></i> Mes réservations</a>
+                        <a href="{{ path('account_bookings') }}"><i class="fa fa-calendar-alt"></i> Mes réservations</a>
                         <a href="{{ path('account_profile') }}"><i class="fa fa-pen"></i> Mon profil</a>
                         {% if is_granted('ROLE_ADMIN') %}
-                            <a href="{{ path('admin_dashboard') }}" style="color:var(--gold-l)"><i class="fa fa-crown"></i> Administration</a>
+                            <a href="{{ path('admin_dashboard') }}" class="admin-link"><i class="fa fa-crown"></i> Administration</a>
                         {% endif %}
                         <div class="divider"></div>
-                        <a href="{{ path('account_logout') }}" style="color:#ec7063"><i class="fa fa-sign-out-alt"></i> Déconnexion</a>
+                        <a href="{{ path('account_logout') }}" class="logout-link"><i class="fa fa-sign-out-alt"></i> Déconnexion</a>
                     </div>
                 </div>
             {% else %}
@@ -137,7 +216,80 @@
             {% endif %}
         </div>
 
-        <button class="nav-toggle"><i class="fa fa-bars"></i></button>
+        <!-- Hamburger -->
+        <button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false">
+            <i class="fa fa-bars icon-open"></i>
+            <i class="fa fa-times icon-close"></i>
+        </button>
+
     </div>
 </nav>
-<div style="height:80px"></div>
+
+<!-- Mobile menu panel -->
+<div class="nav-mobile-menu" id="nav-mobile-menu" role="navigation" aria-label="Menu mobile">
+
+    <a href="{{ path('homepage') }}"><i class="fa fa-home"></i> Accueil</a>
+    <a href="{{ path('ads_index') }}"><i class="fa fa-building"></i> Annonces</a>
+
+    {% if app.user %}
+        <div class="mob-divider"></div>
+        <a href="{{ path('account_index') }}"><i class="fa fa-user"></i> Mon compte</a>
+        <a href="{{ path('account_bookings') }}"><i class="fa fa-calendar-alt"></i> Mes réservations</a>
+        <a href="{{ path('account_profile') }}"><i class="fa fa-pen"></i> Mon profil</a>
+        <a href="{{ path('ads_create') }}"><i class="fa fa-plus"></i> Publier une annonce</a>
+        {% if is_granted('ROLE_ADMIN') %}
+            <a href="{{ path('admin_dashboard') }}" class="admin-link"><i class="fa fa-crown"></i> Administration</a>
+        {% endif %}
+        <div class="mob-divider"></div>
+        <a href="{{ path('account_logout') }}" class="logout-link"><i class="fa fa-sign-out-alt"></i> Déconnexion</a>
+    {% else %}
+        <div class="mob-divider"></div>
+        <div class="mob-btn-row">
+            <a href="{{ path('account_login') }}" class="btn btn-ghost">Connexion</a>
+            <a href="{{ path('account_register') }}" class="btn btn-gold">Inscription</a>
+        </div>
+    {% endif %}
+
+</div>
+
+<div style="height:76px"></div>
+
+<script>
+(function () {
+    const toggle  = document.getElementById('nav-toggle');
+    const menu    = document.getElementById('nav-mobile-menu');
+    const overlay = document.getElementById('nav-overlay');
+
+    function openMenu() {
+        menu.classList.add('open');
+        overlay.classList.add('open');
+        toggle.classList.add('open');
+        toggle.setAttribute('aria-expanded', 'true');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeMenu() {
+        menu.classList.remove('open');
+        overlay.classList.remove('open');
+        toggle.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+    }
+
+    toggle.addEventListener('click', function () {
+        menu.classList.contains('open') ? closeMenu() : openMenu();
+    });
+
+    overlay.addEventListener('click', closeMenu);
+
+    /* Close on Escape */
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeMenu();
+    });
+
+    /* Close when a link is tapped */
+    menu.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', closeMenu);
+    });
+})();
+</script>

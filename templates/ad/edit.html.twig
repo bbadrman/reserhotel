@@ -1,40 +1,329 @@
 {% extends 'base.html.twig' %}
+{% block title %}Modifier — {{ ad.title }}{% endblock %}
 
-{% block title %}
-    Edition d'une annonce
+{% form_theme form 'ad/_collection.html.twig' %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+.ad-form-page { padding: 3rem 0 6rem; }
+.breadcrumb {
+    display: flex; align-items: center; gap: .5rem;
+    font-size: .78rem; color: var(--text-m); margin-bottom: 2.5rem;
+}
+.breadcrumb a { color: var(--text-m); transition: color .2s; }
+.breadcrumb a:hover { color: var(--teal); }
+.breadcrumb i { font-size: .6rem; color: var(--text-s); }
+.form-page-header { margin-bottom: 2.5rem; }
+.form-page-header h1 { margin-bottom: .5rem; }
+.form-page-header p { color: var(--text-m); font-size: .95rem; }
+.ad-form-grid {
+    display: grid; grid-template-columns: 1fr 380px;
+    gap: 2rem; align-items: start;
+}
+.form-card {
+    background: var(--surface-2); border: 1px solid var(--border-h);
+    border-radius: var(--r-lg); overflow: hidden;
+    margin-bottom: 1.5rem; box-shadow: var(--shadow);
+}
+.form-card-header {
+    padding: 1.4rem 2rem;
+    background: linear-gradient(135deg, var(--deep), var(--surface-3));
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: .75rem;
+}
+.form-card-header .card-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--teal-pale); border: 1px solid rgba(26,58,143,.15);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--teal); font-size: .85rem; flex-shrink: 0;
+}
+.form-card-header h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 500; color: var(--text); }
+.form-card-body { padding: 2rem; }
+.fgroup { margin-bottom: 1.4rem; }
+.fgroup:last-child { margin-bottom: 0; }
+.flabel {
+    display: flex; align-items: center; gap: .4rem;
+    font-size: .73rem; font-weight: 600; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--text-m); margin-bottom: .55rem;
+}
+.flabel i { color: var(--teal); font-size: .75rem; }
+.flabel .optional {
+    font-size: .68rem; font-weight: 400; letter-spacing: 0; text-transform: none;
+    color: var(--text-s); background: var(--surface-3); padding: .1rem .5rem;
+    border-radius: 100px; margin-left: auto;
+}
+.fgroup input, .fgroup textarea, .fgroup select {
+    width: 100%; padding: .85rem 1.1rem;
+    background: var(--surface-3); border: 1.5px solid var(--border);
+    border-radius: 8px; color: var(--text);
+    font-family: 'Karla', sans-serif; font-size: .95rem;
+    transition: border-color .25s, box-shadow .25s; outline: none; display: block;
+}
+.fgroup input:focus, .fgroup textarea:focus, .fgroup select:focus {
+    border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-pale);
+}
+.fgroup input::placeholder, .fgroup textarea::placeholder { color: var(--text-s); }
+.fgroup textarea { resize: vertical; min-height: 120px; }
+.money-wrap { position: relative; }
+.money-wrap input { padding-right: 4rem; }
+.money-suffix {
+    position: absolute; right: 0; top: 0; bottom: 0; width: 56px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .8rem; font-weight: 600; color: var(--teal);
+    background: var(--teal-pale); border-left: 1.5px solid var(--border);
+    border-radius: 0 8px 8px 0; pointer-events: none;
+}
+.money-wrap select { display: none; }
+.field-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.ferror { color: #dc2626; font-size: .8rem; margin-top: .35rem; display: block; }
+.images-list { display: flex; flex-direction: column; gap: .75rem; margin-bottom: 1rem; }
+.img-entry {
+    display: grid; grid-template-columns: 1fr 1fr 36px;
+    gap: .6rem; align-items: flex-start;
+    padding: 1rem; border-radius: 10px;
+    background: var(--surface-3); border: 1px solid var(--border);
+}
+.img-entry-del {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: rgba(220,38,38,.08); border: 1px solid rgba(220,38,38,.2);
+    color: #dc2626; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: .8rem; transition: all .2s; flex-shrink: 0;
+}
+.img-entry-del:hover { background: rgba(220,38,38,.15); }
+.add-image-btn {
+    display: flex; align-items: center; gap: .5rem;
+    width: 100%; padding: .75rem 1.2rem;
+    background: var(--teal-pale); border: 1.5px dashed rgba(26,58,143,.3);
+    border-radius: 8px; color: var(--teal); font-size: .85rem;
+    font-weight: 500; cursor: pointer; transition: all .2s;
+    font-family: 'Karla', sans-serif;
+}
+.add-image-btn:hover { background: var(--surface); border-color: var(--teal); }
+.submit-card {
+    background: var(--teal); border-radius: var(--r-lg);
+    overflow: hidden; position: relative;
+}
+.submit-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: url('/images/zalij.jpg') center/400px;
+    opacity: .08; pointer-events: none;
+}
+.submit-card-body { padding: 2rem; position: relative; z-index: 1; text-align: center; }
+.submit-card-body h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; font-weight: 500; color: #fff; margin-bottom: .6rem;
+}
+.submit-card-body p { color: rgba(255,255,255,.65); font-size: .88rem; margin-bottom: 1.5rem; line-height: 1.7; }
+.submit-card-body .btn-gold { width: 100%; justify-content: center; font-size: .82rem; padding: 1rem; }
+@media (max-width: 960px) { .ad-form-grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .field-row-2 { grid-template-columns: 1fr; } }
+</style>
 {% endblock %}
 
-{% form_theme form  'ad/_collection.html.twig' %}
-
 {% block body %}
+<div class="ad-form-page">
+    <div class="container">
 
-<div class="container">
-    <h1>
-       Modifier l'annonce: {{ad.title}}                       
-                
-    </h1>
+        <nav class="breadcrumb">
+            <a href="{{ path('homepage') }}">Accueil</a>
+            <i class="fa fa-chevron-right"></i>
+            <a href="{{ path('ads_index') }}">Annonces</a>
+            <i class="fa fa-chevron-right"></i>
+            <a href="{{ path('ads_show', {'slug': ad.slug}) }}">{{ ad.title|slice(0,35) }}…</a>
+            <i class="fa fa-chevron-right"></i>
+            <span>Modifier</span>
+        </nav>
 
-    {{ form_start(form) }}
-    {{ form_widget(form) }}
+        <div class="form-page-header">
+            <div class="section-label">Modification</div>
+            <h1>Modifier l'annonce</h1>
+            <p>Mettez à jour les informations de <strong>{{ ad.title }}</strong>.</p>
+        </div>
 
-    <button type="submit" class="btn btn-primary">
-        Enregistrer les modifications
-             
-    </button>
+        {{ form_start(form) }}
 
-    {{ form_end(form) }}
+        <div class="ad-form-grid">
 
+            <div>
+                <div class="form-card">
+                    <div class="form-card-header">
+                        <div class="card-icon"><i class="fa fa-info-circle"></i></div>
+                        <h3>Informations générales</h3>
+                    </div>
+                    <div class="form-card-body">
+                        <div class="fgroup">
+                            <label class="flabel"><i class="fa fa-heading"></i> Titre</label>
+                            {{ form_widget(form.title) }}
+                            {{ form_errors(form.title) }}
+                        </div>
+                        <div class="field-row-2">
+                            <div class="fgroup">
+                                <label class="flabel"><i class="fa fa-bed"></i> Chambres</label>
+                                {{ form_widget(form.rooms, {'attr': {'min': '1'}}) }}
+                                {{ form_errors(form.rooms) }}
+                            </div>
+                            <div class="fgroup">
+                                <label class="flabel"><i class="fa fa-tag"></i> Prix / nuit</label>
+                                <div class="money-wrap">
+                                    {{ form_widget(form.price) }}
+                                    <span class="money-suffix">Dhs</span>
+                                </div>
+                                {{ form_errors(form.price) }}
+                            </div>
+                        </div>
+                        <div class="fgroup">
+                            <label class="flabel"><i class="fa fa-link"></i> Adresse web <span class="optional">auto-générée</span></label>
+                            {{ form_widget(form.slug) }}
+                            {{ form_errors(form.slug) }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-card">
+                    <div class="form-card-header">
+                        <div class="card-icon"><i class="fa fa-align-left"></i></div>
+                        <h3>Description</h3>
+                    </div>
+                    <div class="form-card-body">
+                        <div class="fgroup">
+                            <label class="flabel"><i class="fa fa-quote-left"></i> Introduction courte</label>
+                            {{ form_widget(form.introduction) }}
+                            {{ form_errors(form.introduction) }}
+                        </div>
+                        <div class="fgroup">
+                            <label class="flabel"><i class="fa fa-file-alt"></i> Description complète</label>
+                            {{ form_widget(form.content, {'attr': {'rows': '6'}}) }}
+                            {{ form_errors(form.content) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="form-card">
+                    <div class="form-card-header">
+                        <div class="card-icon"><i class="fa fa-image"></i></div>
+                        <h3>Image principale</h3>
+                    </div>
+                    <div class="form-card-body">
+                        <div class="fgroup">
+                            <label class="flabel"><i class="fa fa-external-link-alt"></i> URL de la photo</label>
+                            {{ form_widget(form.coverImage) }}
+                            {{ form_errors(form.coverImage) }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-card">
+                    <div class="form-card-header">
+                        <div class="card-icon"><i class="fa fa-images"></i></div>
+                        <h3>Photos supplémentaires</h3>
+                    </div>
+                    <div class="form-card-body">
+                        <div id="ad_images" data-prototype="{{ form_widget(form.images.vars.prototype)|e('html_attr') }}">
+                            <div class="images-list" id="images-list">
+                                {% for image in form.images %}
+                                    <div class="img-entry" id="block_{{ image.vars.id }}">
+                                        <div class="fgroup" style="margin-bottom:0">
+                                            {{ form_widget(image.url, {'attr': {'placeholder': 'URL'}}) }}
+                                        </div>
+                                        <div class="fgroup" style="margin-bottom:0">
+                                            {{ form_widget(image.caption, {'attr': {'placeholder': 'Légende'}}) }}
+                                        </div>
+                                        <button type="button" class="img-entry-del" data-target="#block_{{ image.vars.id }}">
+                                            <i class="fa fa-times"></i>
+                                        </button>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <input type="hidden" id="widgets-counter" value="{{ form.images|length }}">
+                        <button type="button" id="add-image" class="add-image-btn">
+                            <i class="fa fa-plus"></i> Ajouter une photo
+                        </button>
+                    </div>
+                </div>
+
+                <div class="submit-card">
+                    <div class="submit-card-body">
+                        <h3>Sauvegarder</h3>
+                        <p>Les modifications seront visibles immédiatement.</p>
+                        <button type="submit" class="btn btn-gold">
+                            <i class="fa fa-save"></i> Enregistrer les modifications
+                        </button>
+                    </div>
+                </div>
+
+                <div style="text-align:center;margin-top:1rem">
+                    <a href="{{ path('ads_show', {'slug': ad.slug}) }}" class="btn btn-ghost btn-sm">
+                        <i class="fa fa-arrow-left"></i> Annuler
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        {{ form_rest(form) }}
+        {{ form_end(form) }}
+    </div>
 </div>
 {% endblock %}
 
-    {% block javascripts %}
-<script src='/js/ad.js'>
-{# <script src="{{asset('build/jd/ad.js')}}"></script> #}
+{% block javascripts %}
+<script>
+(function () {
+    const container = document.getElementById('ad_images');
+    const list      = document.getElementById('images-list');
+    const counter   = document.getElementById('widgets-counter');
+    const addBtn    = document.getElementById('add-image');
 
+    function bindDelete(btn) {
+        btn.addEventListener('click', function () {
+            const target = document.querySelector(this.dataset.target);
+            if (target) target.remove();
+            counter.value = list.querySelectorAll('.img-entry').length;
+        });
+    }
+    document.querySelectorAll('.img-entry-del').forEach(bindDelete);
 
+    addBtn.addEventListener('click', function () {
+        const index = parseInt(counter.value, 10);
+        const proto = container.dataset.prototype;
+        const wrap  = document.createElement('div');
+        wrap.innerHTML = proto.replace(/__name__/g, index);
+
+        const entry = document.createElement('div');
+        entry.className = 'img-entry';
+        entry.id = 'block_ad_images_' + index;
+
+        const urlInput = wrap.querySelector('[name*="[url]"]');
+        const capInput = wrap.querySelector('[name*="[caption]"]');
+
+        if (urlInput) {
+            urlInput.placeholder = 'URL de l\'image';
+            const d = document.createElement('div');
+            d.className = 'fgroup'; d.style.marginBottom = '0';
+            d.appendChild(urlInput); entry.appendChild(d);
+        }
+        if (capInput) {
+            capInput.placeholder = 'Légende (optionnel)';
+            const d = document.createElement('div');
+            d.className = 'fgroup'; d.style.marginBottom = '0';
+            d.appendChild(capInput); entry.appendChild(d);
+        }
+
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'img-entry-del';
+        del.dataset.target = '#block_ad_images_' + index;
+        del.innerHTML = '<i class="fa fa-times"></i>';
+        bindDelete(del);
+        entry.appendChild(del);
+
+        list.appendChild(entry);
+        counter.value = index + 1;
+    });
+})();
 </script>
-
 {% endblock %}
-
-
-    

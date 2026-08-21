@@ -1,117 +1,431 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}
-    Résever l'annonce :
-    	
-    {{ ad.title }}!{% endblock %}
+{% block title %}Réserver — {{ ad.title }}{% endblock %}
 
 {% block stylesheets %}
-    
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.8.0/css/bootstrap-datepicker.min.css" integrity="sha512-x2MVs84VwuTYP0I99+3A4LWPZ9g+zT4got7diQzWB4bijVsfwhNZU2ithpKaq6wTuHeLhqJICjqE6HffNlYO7w==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+{{ parent() }}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+/* ── PAGE ── */
+.book-page {
+    min-height: 100vh;
+    padding: 3rem 0 6rem;
+    position: relative;
+}
+.book-page::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 400px;
+    background: linear-gradient(180deg, var(--deep) 0%, var(--void) 100%);
+    z-index: -1;
+}
+
+/* ── BREADCRUMB ── */
+.breadcrumb {
+    display: flex; align-items: center; gap: .5rem;
+    font-size: .78rem; color: var(--text-m);
+    margin-bottom: 2.5rem;
+}
+.breadcrumb a { color: var(--text-m); transition: color .2s; }
+.breadcrumb a:hover { color: var(--gold-l); }
+.breadcrumb i { font-size: .6rem; }
+
+/* ── MAIN GRID ── */
+.book-grid {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 2.5rem;
+    align-items: start;
+}
+
+/* ── PROPERTY RECAP (left) ── */
+.property-recap {
+    position: sticky; top: 100px;
+}
+.property-img {
+    width: 100%; height: 260px; object-fit: cover;
+    border-radius: var(--r-lg); display: block;
+    border: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+}
+.property-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem; font-weight: 300;
+    margin-bottom: .5rem; line-height: 1.2;
+}
+.property-meta {
+    display: flex; flex-wrap: wrap; gap: .75rem;
+    margin-bottom: 1.5rem;
+}
+.property-meta-item {
+    display: flex; align-items: center; gap: .4rem;
+    font-size: .82rem; color: var(--text-m);
+}
+.property-meta-item i { color: var(--gold); }
+
+.author-row {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 1.2rem; border-radius: var(--r);
+    background: var(--surface-2); border: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+}
+.author-row img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.author-row .name { font-size: .9rem; font-weight: 500; }
+.author-row .label { font-size: .75rem; color: var(--text-m); }
+
+.unavailable-info {
+    padding: 1rem 1.2rem; border-radius: var(--r);
+    background: rgba(200,146,58,.08);
+    border: 1px solid rgba(200,146,58,.2);
+    font-size: .82rem; color: var(--text-m);
+    display: flex; gap: .6rem; align-items: flex-start;
+}
+.unavailable-info i { color: var(--gold); margin-top: .15rem; flex-shrink: 0; }
+
+/* ── BOOKING FORM (right) ── */
+.booking-form-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border-h);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+}
+.form-card-header {
+    padding: 2rem 2rem 1.5rem;
+    background: linear-gradient(135deg, var(--surface-3), var(--surface-2));
+    border-bottom: 1px solid var(--border);
+}
+.form-card-header .step-label {
+    font-size: .7rem; font-weight: 500; letter-spacing: .2em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: .5rem; display: flex; align-items: center; gap: .5rem;
+}
+.form-card-header .step-label::before {
+    content: ''; width: 1.5rem; height: 1px; background: var(--gold);
+}
+.form-card-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem; font-weight: 300;
+}
+.form-card-body { padding: 2rem; }
+
+/* ── DATE INPUTS ── */
+.date-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.date-input-wrap { position: relative; }
+.date-icon {
+    position: absolute; left: .9rem; top: 50%; transform: translateY(-50%);
+    color: var(--gold); font-size: .8rem; pointer-events: none; z-index: 1;
+}
+.date-input-wrap .form-control { padding-left: 2.4rem; cursor: pointer; }
+
+/* flatpickr override */
+.flatpickr-calendar {
+    background: var(--surface-2) !important;
+    border: 1px solid var(--border-h) !important;
+    border-radius: var(--r-lg) !important;
+    box-shadow: var(--shadow-lg) !important;
+    font-family: 'Outfit', sans-serif !important;
+}
+.flatpickr-day { color: var(--text) !important; border-radius: 6px !important; }
+.flatpickr-day:hover { background: var(--surface-3) !important; border-color: transparent !important; }
+.flatpickr-day.selected { background: var(--gold) !important; border-color: var(--gold) !important; color: var(--void) !important; }
+.flatpickr-day.inRange { background: var(--gold-pale) !important; border-color: transparent !important; }
+.flatpickr-day.flatpickr-disabled { color: var(--text-s) !important; text-decoration: line-through; }
+.flatpickr-months { background: var(--surface-3) !important; border-radius: var(--r-lg) var(--r-lg) 0 0 !important; }
+.flatpickr-month, .flatpickr-monthDropdown-months { color: var(--text) !important; fill: var(--text) !important; background: transparent !important; }
+.flatpickr-weekday { color: var(--text-m) !important; background: transparent !important; }
+.flatpickr-prev-month, .flatpickr-next-month { color: var(--text-m) !important; fill: var(--text-m) !important; }
+.flatpickr-prev-month:hover, .flatpickr-next-month:hover { color: var(--gold) !important; fill: var(--gold) !important; }
+.numInputWrapper span { border-color: var(--border) !important; }
+.numInputWrapper span:hover { background: var(--surface-3) !important; }
+.numInput { color: var(--text) !important; background: transparent !important; }
+
+/* ── AMOUNT CALCULATOR ── */
+.amount-box {
+    padding: 1.5rem; border-radius: var(--r);
+    background: var(--surface-3); border: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+    transition: all .3s;
+}
+.amount-box.active {
+    border-color: rgba(200,146,58,.4);
+    background: rgba(200,146,58,.07);
+}
+.amount-row {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: .88rem; color: var(--text-m);
+    padding: .4rem 0;
+}
+.amount-row + .amount-row { border-top: 1px solid var(--border); padding-top: .8rem; margin-top: .4rem; }
+.amount-row.total { color: var(--text); }
+.amount-row .val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem; color: var(--gold-l);
+}
+.amount-row.total .val { font-size: 2rem; }
+.amount-placeholder {
+    text-align: center; color: var(--text-s); font-size: .85rem; padding: .5rem 0;
+}
+
+/* ── DIVIDER ── */
+.form-divider {
+    height: 1px; background: var(--border);
+    margin: 1.5rem 0;
+}
+
+/* ── SUBMIT ── */
+.submit-zone { padding-top: .5rem; }
+.submit-zone .btn { width: 100%; justify-content: center; padding: 1rem; font-size: .85rem; }
+.submit-note {
+    display: flex; align-items: center; justify-content: center; gap: .5rem;
+    font-size: .75rem; color: var(--text-s); margin-top: .75rem;
+}
+.submit-note i { color: var(--gold); }
+
+/* ── RESPONSIVE ── */
+@media(max-width: 960px) {
+    .book-grid { grid-template-columns: 1fr; }
+    .property-recap { position: static; }
+    .property-img { height: 200px; }
+}
+@media(max-width: 600px) {
+    .date-grid { grid-template-columns: 1fr; }
+}
+</style>
 {% endblock %}
 
 {% block body %}
+<div class="book-page">
+    <div class="container">
 
-                <div class="container">
-                    <h1>
-                        Réservez pour l'annonce :
-                        		
-                        <em> {{ ad.title }}  </em>
-                    </h1>
-                    <p>
-                        Vous étes sur le point de réserver le bien de
-                        			
-                        <strong>
-                            {{ ad.author.fullName }}
-                        </strong>
-                        , dites nous tout, on s'occupe du reste !
-                    </p>
-                    {{ form_start(form) }}
-                    <div class="alert alert-light">
-                        <h2 class="h4">
-                            Commencez par nous dire quelles sont les dates qui vous intéressent !
-                        </h2>
-                        <div class="row">
-                            <div class="col">
-                                {{ form_row(form.startDate) }}
+        <!-- BREADCRUMB -->
+        <nav class="breadcrumb">
+            <a href="{{ path('homepage') }}">Accueil</a>
+            <i class="fa fa-chevron-right"></i>
+            <a href="{{ path('ads_index') }}">Annonces</a>
+            <i class="fa fa-chevron-right"></i>
+            <a href="{{ path('ads_show', {'slug': ad.slug}) }}">{{ ad.title|slice(0,40) }}…</a>
+            <i class="fa fa-chevron-right"></i>
+            <span>Réservation</span>
+        </nav>
+
+        <div class="book-grid">
+
+            <!-- LEFT: PROPERTY RECAP -->
+            <div class="property-recap">
+                <img src="{{ ad.coverImage }}" alt="{{ ad.title }}" class="property-img">
+
+                <div class="section-label">Propriété sélectionnée</div>
+                <h2 class="property-title">{{ ad.title }}</h2>
+
+                <div class="property-meta">
+                    <span class="property-meta-item">
+                        <i class="fa fa-bed"></i> {{ ad.rooms }} chambre{% if ad.rooms > 1 %}s{% endif %}
+                    </span>
+                    <span class="property-meta-item">
+                        <i class="fa fa-tag"></i>
+                        <strong style="color:var(--gold-l)">{{ ad.price|number_format(0,',',' ') }} Dhs</strong> / nuit
+                    </span>
+                    {% if ad.comments|length > 0 %}
+                        <span class="property-meta-item">
+                            <i class="fa fa-star"></i>
+                            {{ ad.avgRatings|number_format(1) }} ({{ ad.comments|length }} avis)
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div class="author-row">
+                    <img src="{{ ad.author.picture }}" alt="{{ ad.author.fullName }}">
+                    <div>
+                        <div class="label">Propriétaire</div>
+                        <div class="name">{{ ad.author.fullName }}</div>
+                    </div>
+                </div>
+
+                {% if ad.notAvailableDays|length > 0 %}
+                    <div class="unavailable-info">
+                        <i class="fa fa-info-circle"></i>
+                        <span>
+                            Certaines dates sont déjà réservées. Elles apparaissent
+                            grisées dans le calendrier.
+                        </span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- RIGHT: BOOKING FORM -->
+            <div>
+                <div class="booking-form-card">
+                    <div class="form-card-header">
+                        <div class="step-label">Étape finale</div>
+                        <h2>Choisissez vos dates</h2>
+                    </div>
+
+                    <div class="form-card-body">
+                        {{ form_start(form) }}
+
+                        <!-- DATES -->
+                        <div class="date-grid">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fa fa-plane-arrival" style="color:var(--gold);margin-right:.3rem"></i>
+                                    Date d'arrivée
+                                </label>
+                                <div class="date-input-wrap">
+                                    <i class="fa fa-calendar date-icon"></i>
+                                    {{ form_widget(form.startDate, {
+                                        'attr': {
+                                            'class': 'form-control date-picker',
+                                            'placeholder': 'jj/mm/aaaa',
+                                            'id': 'booking_startDate',
+                                            'autocomplete': 'off'
+                                        }
+                                    }) }}
+                                </div>
+                                {{ form_errors(form.startDate) }}
                             </div>
-                            <div class="col">
-                                {{ form_row(form.endDate) }}
+
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fa fa-plane-departure" style="color:var(--gold);margin-right:.3rem"></i>
+                                    Date de départ
+                                </label>
+                                <div class="date-input-wrap">
+                                    <i class="fa fa-calendar date-icon"></i>
+                                    {{ form_widget(form.endDate, {
+                                        'attr': {
+                                            'class': 'form-control date-picker',
+                                            'placeholder': 'jj/mm/aaaa',
+                                            'id': 'booking_endDate',
+                                            'autocomplete': 'off'
+                                        }
+                                    }) }}
+                                </div>
+                                {{ form_errors(form.endDate) }}
                             </div>
                         </div>
 
-                        <h4 class="mt-2">
-                            Montant du séjour : 
-                            			
-                            <span id="amount">
-                                ...
-                            </span>
-                            Dhs
-                        </h4>
-                        <span id="days">0</span> nuit(s) à
-                        		
-                        {{ ad.price | number_format(2, ',', '') }}
-                        Dhs par nuit
-                        		 
-                            <h4 class="mt-3">
-                                Vous avez un commentaire
-                            </h4>
-                            {{ form_row(form.comment) }}
-                    </div>
+                        <!-- AMOUNT CALCULATOR -->
+                        <div class="amount-box" id="amount-box">
+                            <div id="amount-placeholder" class="amount-placeholder">
+                                <i class="fa fa-calculator" style="display:block;font-size:1.4rem;margin-bottom:.5rem;color:var(--text-s)"></i>
+                                Sélectionnez vos dates pour voir le montant
+                            </div>
+                            <div id="amount-detail" style="display:none">
+                                <div class="amount-row">
+                                    <span><span id="nights-count">0</span> nuit(s) × {{ ad.price|number_format(0,',',' ') }} Dhs</span>
+                                    <span class="val" id="subtotal">—</span>
+                                </div>
+                                <div class="amount-row total">
+                                    <span>Total du séjour</span>
+                                    <span class="val" id="total-amount">—</span>
+                                </div>
+                            </div>
+                        </div>
 
-                    <h2>
-                        Vous avez terminé
-                    </h2>
-                    <p>
-                        Vacances de réve ? hébergement pour le bouolot ? Peu importe, on est avec vous !
-                    </p>
-                    <button type="submit" class="btn btn-success">
-                        Je réserve !
-                    </button>
-                    {{ form_end(form) }}
+                        <div class="form-divider"></div>
+
+                        <!-- COMMENT -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fa fa-comment" style="color:var(--gold);margin-right:.3rem"></i>
+                                Commentaire <span style="color:var(--text-s);font-weight:300">(optionnel)</span>
+                            </label>
+                            {{ form_widget(form.comment, {
+                                'attr': {
+                                    'class': 'form-control',
+                                    'placeholder': 'Une question pour le propriétaire, une demande spéciale…',
+                                    'rows': 3
+                                }
+                            }) }}
+                        </div>
+
+                        <!-- SUBMIT -->
+                        <div class="submit-zone">
+                            <button type="submit" class="btn btn-gold">
+                                <i class="fa fa-calendar-check"></i> Confirmer la réservation
+                            </button>
+                            <div class="submit-note">
+                                <i class="fa fa-shield-alt"></i>
+                                Paiement sécurisé · Confirmation immédiate
+                            </div>
+                        </div>
+
+                        {{ form_end(form) }}
+                    </div>
                 </div>
-            {% endblock %}
+
+                <!-- BACK LINK -->
+                <div style="text-align:center;margin-top:1.5rem">
+                    <a href="{{ path('ads_show', {'slug': ad.slug}) }}" class="btn btn-ghost btn-sm">
+                        <i class="fa fa-arrow-left"></i> Retour à l'annonce
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
 
 {% block javascripts %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/fr.js"></script>
+<script>
+const unavailableDates = [
+    {% for day in ad.notAvailableDays %}"{{ day.format('Y-m-d') }}"{% if not loop.last %},{% endif %}{% endfor %}
+];
 
+const pricePerNight = {{ ad.price }};
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.8.0/js/bootstrap-datepicker.min.js" integrity="sha512-cOGL6gI01KK2Bws211W8S3COhzrorBbzKvLPWYOVtSEYet3yG1fzJrimtwh8rUyvMy9qjgY2e7Rt6IwyaiX1Mg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+const commonConfig = {
+    locale: 'fr',
+    dateFormat: 'd/m/Y',
+    minDate: 'today',
+    disable: unavailableDates,
+    disableMobile: true,
+};
 
+const fpStart = flatpickr('#booking_startDate', {
+    ...commonConfig,
+    onChange: (dates) => {
+        fpEnd.set('minDate', dates[0]);
+        calculateAmount();
+    }
+});
 
-     <script>
+const fpEnd = flatpickr('#booking_endDate', {
+    ...commonConfig,
+    onChange: () => calculateAmount(),
+});
 
-		$(document).ready(function () {
-			$('#booking_startDate, #booking_endDate').datepicker({
-			format: 'dd/mm/yyyy',
-			datesDisabled: [
-                {% for day in ad.notAvailableDays %}
-                "{{ day.format('d/m/Y') }}",
-                {% endfor %}
-               ],
-			 startDate: new Date()
-			});
+function calculateAmount() {
+    const startVal = document.getElementById('booking_startDate').value;
+    const endVal   = document.getElementById('booking_endDate').value;
 
-			$('#booking_startDate, #booking_endDate').on('change', calculateAmount);
-			});
+    if (!startVal || !endVal) return;
 
-			function calculateAmount(){
-				// On choppe les dates
-				const endDate = new Date($('#booking_endDate').val().replace(/(\d+)\/(\d+)\/(\d{4})/, '$3-$2-$1'));
-				//18/09/2018
-				// (\d+)\/(\d+)\/(\d{4})
-				//2018-09-18
-				const startDate = new Date($('#booking_startDate').val().replace(/(\d+)\/(\d+)\/(\d{4})/, '$3-$2-$1'));
-              // s il ya startDate et s ila ya endDate et si ila ya ;;;
-				if(startDate && endDate && startDate < endDate){
-				const DAY_TIME = 24 * 60 * 60 * 1000
+    const parseDate = s => {
+        const [d, m, y] = s.split('/');
+        return new Date(`${y}-${m}-${d}`);
+    };
 
-				const interval = endDate.getTime() - startDate.getTime();
-				const days = interval / DAY_TIME;
-				const amount = days * {{ad.price}};
-				$('#days').text(days);
-				$('#amount').text(amount.toLocaleString('fr-FR'));
-				}
-				}
-		
-	</script>
+    const start = parseDate(startVal);
+    const end   = parseDate(endVal);
+
+    if (start >= end) return;
+
+    const nights = Math.round((end - start) / (24 * 60 * 60 * 1000));
+    const total  = nights * pricePerNight;
+
+    document.getElementById('nights-count').textContent = nights;
+    document.getElementById('subtotal').textContent     = total.toLocaleString('fr-FR') + ' Dhs';
+    document.getElementById('total-amount').textContent = total.toLocaleString('fr-FR') + ' Dhs';
+
+    document.getElementById('amount-placeholder').style.display = 'none';
+    document.getElementById('amount-detail').style.display      = 'block';
+    document.getElementById('amount-box').classList.add('active');
+}
+</script>
 {% endblock %}

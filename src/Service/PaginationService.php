@@ -18,7 +18,7 @@ class PaginationService
     private $templatePath;
 
 
-    public function __construct(EntityManagerInterface $manager, Environment $twig, RequestStack $request, $templatePath)
+    public function __construct(EntityManagerInterface $manager, Environment $twig, RequestStack $request, string $templatePath)
     {
         $this->route        = $request->getCurrentRequest()->attributes->get('_route');
         $this->manager      = $manager;
